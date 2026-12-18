@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisis Sentimen — Pre-processing, TF-IDF, SMOTE, Data Mining</title>
+<meta name="description" content="Pipeline analisis sentimen teks Indonesia: pre-processing, TF-IDF, balancing SMOTE, enam algoritma data mining, k-fold cross validation, confusion matrix, perbandingan model, dan visualisasi. Semua diproses di browser.">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{--teal:#0f766e;--teal2:#14b8a6;--dark:#0b3b37;--bg:#f4f7f7;--card:#fff;--ink:#123;--mut:#678;--line:#dde7e5;--pos:#16a34a;--neg:#dc2626;--neu:#d97706}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.layout{display:flex;min-height:100vh}
+aside{width:238px;flex:0 0 238px;background:linear-gradient(180deg,var(--dark),var(--teal));color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh}
+aside h1{font-size:21px;margin:0 8px 4px}aside p{margin:0 8px 18px;opacity:.85;font-size:13px;line-height:1.45}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:#fff;border:0;border-radius:9px;padding:10px 12px;cursor:pointer;font-size:14px;margin-bottom:3px}
+nav button:hover{background:rgba(255,255,255,.13)}nav button.active{background:#fff;color:var(--dark);font-weight:700}
+nav .no{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:rgba(255,255,255,.2);margin-right:8px;font-size:12px}
+nav button.active .no{background:var(--teal);color:#fff}
+main{flex:1;min-width:0;padding:24px;max-width:1180px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,40,35,.05)}
+.panel{display:none}.panel.active{display:block}
+h2{margin:0 0 6px;font-size:21px;color:var(--dark)}h3{margin:18px 0 8px;font-size:15px;color:var(--dark)}
+.sub{color:var(--mut);font-size:13.5px;line-height:1.55;margin:0 0 14px}
+.drop{border:2px dashed var(--teal2);border-radius:14px;padding:30px;text-align:center;cursor:pointer;background:#f0fdf9}
+.drop:hover{background:#e6fbf3}.drop b{color:var(--teal)}
+button.act{background:var(--teal);color:#fff;border:0;border-radius:9px;padding:9px 16px;cursor:pointer;font-size:14px}
+button.sec{background:#e6f2f0;color:var(--teal);border:0;border-radius:9px;padding:9px 16px;cursor:pointer;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input,textarea{padding:8px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit}
+textarea{width:100%;min-height:110px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:linear-gradient(140deg,#f0fdf9,#fff);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi small{color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-size:11px}.kpi div{font-size:21px;font-weight:700;color:var(--teal);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--teal);color:#fff}tr.best td{background:#f0fdf9;font-weight:700}
+.scroll{overflow:auto;max-height:420px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
+.b-positif{background:var(--pos)}.b-negatif{background:var(--neg)}.b-netral{background:var(--neu)}
+canvas{width:100%;height:250px}
+.mut{color:var(--mut);font-size:13px}.note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 14px;font-size:13.5px;line-height:1.55}
+.ok{background:#f0fdf9;border-color:#99f6e4}
+progress{width:100%;height:16px}
+.cloud{line-height:2.1;text-align:center;padding:8px}.cloud span{margin:0 6px;color:var(--teal);font-weight:600}
+.step{border-left:3px solid var(--teal2);padding:6px 12px;margin:8px 0;background:#f8fbfb}
+.step b{color:var(--dark)}code{background:#eef4f3;padding:1px 5px;border-radius:5px;font-size:12.5px;word-break:break-word}
+.cm td{text-align:center;font-weight:700}.cm td.diag{background:#ccfbf1}
+@media(max-width:820px){.layout{flex-direction:column}aside{width:100%;flex:none;height:auto;position:static}nav{display:flex;flex-wrap:wrap}nav button{width:auto}main{padding:14px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h1>Analisis Sentimen</h1>
+<p>Pre-processing, TF-IDF, SMOTE, data mining, dan pengujian model teks bahasa Indonesia.</p>
+<nav id="nav"></nav>
+<p style="margin-top:18px">Data diproses sepenuhnya di browser dan tidak tersimpan setelah halaman ditutup.</p>
+</aside>
+<main>
+<section class="panel" data-panel="dataset"><div class="card">
+<h2>1. Dataset</h2>
+<p class="sub">Unggah CSV, TSV, TXT, JSON, atau Excel (.xlsx), atau tempel teks. Kolom teks, label, dan tanggal terdeteksi otomatis. Data tanpa label dilabeli leksikon sentimen Indonesia dan bisa dikoreksi per baris. Maksimal 5.000 baris.</p>
+<div class="drop" id="drop"><b>Klik atau seret file dataset ke sini</b><br><span class="mut">.csv, .tsv, .txt, .json, .xlsx</span></div>
+<input type="file" id="file" accept=".csv,.tsv,.txt,.json,.xlsx,.xls" hidden>
+<div class="row">
+<button class="act" id="sampleBtn">▶ Coba dataset contoh (300 ulasan)</button>
+<span class="mut" id="dsStatus">Belum ada dataset.</span>
+</div>
+<h3>Atau tempel teks</h3>
+<textarea id="paste" placeholder="Satu teks per baris. Boleh format: teks | label | tanggal (label dan tanggal opsional)"></textarea>
+<div class="row"><button class="sec" id="pasteBtn">Muat teks tempelan</button></div>
+<div id="dsSummary"></div>
+<div class="scroll" id="dsTable"></div>
+</div></section>
+
+<section class="panel" data-panel="preprocess"><div class="card">
+<h2>2. Pre-processing</h2>
+<p class="sub">Case folding, cleaning URL/mention/hashtag/angka/tanda baca, tokenizing, normalisasi slang, stopword removal, dan stemming imbuhan sederhana.</p>
+<div class="row"><label>Contoh teks <select id="ppSelect"></select></label></div>
+<div id="ppSteps"><p class="mut">Muat dataset dulu di tahap 1.</p></div>
+<div id="ppStats"></div>
+</div></section>
+
+<section class="panel" data-panel="tfidf"><div class="card">
+<h2>3. TF-IDF</h2>
+<p class="sub">Pembobotan kata. Saat pengujian, TF-IDF selalu di-fit hanya dari data latih tiap fold agar skor uji jujur.</p>
+<div class="row">
+<label>N-gram <select id="ngram"><option value="1">Unigram</option><option value="2" selected>Unigram + Bigram</option></select></label>
+<label>Maks fitur <input id="maxFeat" type="number" value="800" min="50" max="3000" step="50" style="width:90px"></label>
+<label>Min DF <input id="minDf" type="number" value="2" min="1" max="20" style="width:70px"></label>
+<button class="act" id="tfidfBtn">Hitung TF-IDF (seluruh data)</button>
+</div>
+<div id="tfidfOut"><p class="mut">Belum dihitung.</p></div>
+</div></section>
+
+<section class="panel" data-panel="balancing"><div class="card">
+<h2>4. Balancing — SMOTE vs Tanpa SMOTE</h2>
+<p class="sub">SMOTE membuat contoh sintetis kelas minoritas pada vektor TF-IDF data latih saja; data uji tidak pernah disentuh.</p>
+<div id="balOut"><p class="mut">Muat dataset dulu di tahap 1.</p></div>
+</div></section>
+
+<section class="panel" data-panel="algo"><div class="card">
+<h2>5. Algoritma &amp; Pengujian</h2>
+<p class="sub">Enam algoritma diimplementasikan sendiri di JavaScript: Multinomial Naive Bayes, Logistic Regression, SVM linear, KNN, Decision Tree, Random Forest. Pengujian stratified k-fold cross validation plus holdout 80/20, untuk skenario SMOTE dan tanpa SMOTE.</p>
+<div class="row">
+<label>k-fold <select id="kfold"><option>3</option><option selected>5</option><option>10</option></select></label>
+<button class="act" id="runBtn">Jalankan eksperimen</button>
+<span class="mut" id="runStatus"></span>
+</div>
+<progress id="runProg" value="0" max="12" hidden></progress>
+<div id="algoOut"></div>
+</div></section>
+
+<section class="panel" data-panel="compare"><div class="card">
+<h2>6. Perbandingan Model</h2>
+<p class="sub">Enam algoritma × dua skenario balancing, diurutkan dari F1-macro cross validation tertinggi.</p>
+<div id="compareOut"><p class="mut">Jalankan eksperimen di tahap 5 dulu.</p></div>
+<div class="row"><button class="sec" id="exportCompare" disabled>Ekspor perbandingan (CSV)</button></div>
+</div></section>
+
+<section class="panel" data-panel="viz"><div class="card">
+<h2>7. Visualisasi Data</h2>
+<div id="vizOut"><p class="mut">Muat dataset dulu di tahap 1.</p></div>
+</div></section>
+
+<section class="panel" data-panel="predict"><div class="card">
+<h2>8. Uji Teks Baru</h2>
+<p class="sub">Model terbaik dari perbandingan dilatih ulang pada seluruh data, lalu dipakai memprediksi teks baru.</p>
+<textarea id="newText" placeholder="Tulis teks yang mau diuji, satu teks per baris untuk banyak prediksi"></textarea>
+<div class="row"><button class="act" id="predBtn">Prediksi</button>
+<button class="sec" id="exportPred" disabled>Ekspor prediksi (CSV)</button>
+<span class="mut" id="predStatus"></span></div>
+<div id="predOut"></div>
+</div></section>
+</main>
+</div>
+<script>
+"use strict";
+//CORE_START
+const LABELS=["negatif","netral","positif"];
+const STOP=new Set("yang dan di ke dari ini itu untuk dengan tidak ada saya aku ya juga sudah akan atau tapi karena jadi kalau sangat banget sekali lagi masih bisa saja hanya lebih kurang para saat telah dalam pada oleh sebagai tersebut mereka kita kami anda dia ia pun lah kah nya adalah ialah merupakan menjadi dapat telah belum pernah harus ingin mau hendak tentang antara hingga sampai sejak ketika setelah sebelum karena sebab agar supaya namun tetapi sedangkan melainkan bahkan justru malah apalagi padahal meskipun walaupun kalau apabila jika bila maka demikian begitu begini seperti sebagai bagai ibarat demi bagi buat tentang mengenai terhadap kepada daripada olehnya".split(" "));
+const SLANG={nggak:"tidak",enggak:"tidak",gak:"tidak",ga:"tidak",ngga:"tidak",tdk:"tidak",banget:"sangat",bgt:"sangat",lemot:"lambat",mantap:"bagus",mantul:"bagus",keren:"bagus",oke:"baik",ok:"baik",sip:"baik",makasih:"terima kasih",mksh:"terima kasih",thanks:"terima kasih",thx:"terima kasih",nyesel:"menyesal",kapok:"menyesal",zonk:"kecewa",parah:"buruk",anjir:"",wkwk:"",haha:"",hehe:"",dong:"",sih:"",nih:"",tuh:"",deh:"",kok:"",lho:"",loh:"",kan:"",ya:"",yah:"",aja:"saja",aj:"saja",udah:"sudah",udh:"sudah",blm:"belum",belom:"belum",sm:"sama",dgn:"dengan",yg:"yang",utk:"untuk",krn:"karena",jd:"jadi",kalo:"kalau",tp:"tapi",jg:"juga",hrs:"harus",bs:"bisa",bgtu:"begitu",gitu:"begitu",gini:"begini",kyk:"seperti",kayak:"seperti",bener:"benar",beneran:"benar",emang:"memang",memang:"memang",pake:"pakai",make:"pakai",bikin:"buat",ngasih:"memberi",kasih:"beri",dapet:"dapat",dpt:"dapat",liat:"lihat",tau:"tahu",pengen:"ingin",pngn:"ingin",cepet:"cepat",lmbt:"lambat",mahal:"mahal",murah:"murah"};
+const POS=new Set("bagus baik hebat mantap keren puas senang suka cinta indah nyaman cepat ramah membantu terima kasih rekomendasi berkualitas awet enak lezat segar bersih rapi sopan profesional solutif responsif lancar mudah praktis hemat untung berhasil sukses juara terbaik memuaskan menyenangkan membanggakan istimewa spesial sempurna canggih modern elegan mewah murah terjangkau worth it oke sip top jos gacor viral favorit langganan setia percaya aman terjamin garansi original asli baru mulus halus wangi nikmat gurih renyah empuk lembut cerah jernih tajam kuat kokoh tahan lama".split(" "));
+const NEG=new Set("buruk jelek kecewa menyesal lambat lemot error rusak gagal parah kapok zonk mahal kotor bau busuk kasar jutek cuek ribet susah sulit macet antri lama menunggu penipuan tipu bohong palsu kw cacat retak pecah bocor mati hang crash lag patah sobek luntur kusam berisik panas pengap sempit gelap pengap apek basi hambar pahit asam asin gosong mentah alot keras alot alot menyebalkan menjengkelkan frustasi marah kesal benci jijik muak bosan lelah capek sakit pusing mual rugi bangkrut gulung tikar tutup mogok demo protes komplain keluhan masalah kendala gangguan hambatan tertunda batal dibatalkan refund pengembalian hilang dicuri dirampok kecelakaan tabrakan kebakaran banjir gempa".split(" "));
+const NEGATORS=new Set(["tidak","bukan","jangan","belum","tanpa","kurang","anti"]);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function stem(w){
+  if(w.length<=4)return w;
+  for(const suf of ["kannya","kannya","nya","kan","an","i","lah","kah","ku","mu"]){
+    if(w.endsWith(suf)&&w.length-suf.length>=4){w=w.slice(0,-suf.length);break}
+  }
+  const pre=[["meng",""],["meny","s"],["men","t"],["mem","p"],["me",""],["peng",""],["peny","s"],["pen","t"],["pem","p"],["pe",""],["ber",""],["ter",""],["per",""],["di",""],["ke",""],["se",""]];
+  for(const [p,r] of pre){if(w.startsWith(p)&&w.length-p.length>=3){w=r+w.slice(p.length);break}}
+  return w;
+}
+function preprocessSteps(text){
+  const original=String(text??"");
+  const folded=original.toLowerCase();
+  const cleaned=folded.replace(/https?:\/\/\S+/g," ").replace(/@\w+/g," ").replace(/#(\w+)/g,"$1").replace(/[0-9]+/g," ").replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim();
+  const tokens=cleaned?cleaned.split(" "):[];
+  const normalized=[];
+  for(const t of tokens){const s=SLANG[t]!==undefined?SLANG[t]:t;if(s)normalized.push(...s.split(" "))}
+  const noStop=normalized.filter(t=>!STOP.has(t)&&t.length>2);
+  const stemmed=noStop.map(stem);
+  return {original,folded,cleaned,tokens,normalized,noStop,stemmed};
+}
+function tokenize(text){return preprocessSteps(text).stemmed}
+function lexiconLabel(text){
+  const toks=preprocessSteps(text).normalized;let score=0;
+  for(let i=0;i<toks.length;i++){
+    let v=POS.has(toks[i])?1:(NEG.has(toks[i])?-1:0);
+    if(v&&i>0&&NEGATORS.has(toks[i-1]))v=-v;
+    score+=v;
+  }
+  return score>0?"positif":(score<0?"negatif":"netral");
+}
+function ngrams(tokens,maxN){
+  const out=tokens.slice();
+  if(maxN>=2)for(let i=0;i<tokens.length-1;i++)out.push(tokens[i]+" "+tokens[i+1]);
+  return out;
+}
+class Tfidf{
+  constructor(maxN=2,maxFeat=800,minDf=2){this.maxN=maxN;this.maxFeat=maxFeat;this.minDf=minDf;this.vocab=new Map();this.idf=[];this.terms=[]}
+  fit(docs){
+    const df=new Map();
+    for(const d of docs){for(const t of new Set(ngrams(d,this.maxN)))df.set(t,(df.get(t)||0)+1)}
+    let cand=[...df.entries()].filter(([,c])=>c>=this.minDf);
+    if(cand.length<10)cand=[...df.entries()];
+    cand.sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+    cand=cand.slice(0,this.maxFeat);
+    this.terms=cand.map(c=>c[0]);this.vocab=new Map(this.terms.map((t,i)=>[t,i]));
+    const n=docs.length;
+    this.idf=cand.map(([,c])=>Math.log((1+n)/(1+c))+1);
+    return this;
+  }
+  transformOne(doc){
+    const v=new Float64Array(this.terms.length);const tf=new Map();
+    for(const t of ngrams(doc,this.maxN)){if(this.vocab.has(t))tf.set(t,(tf.get(t)||0)+1)}
+    let norm=0;
+    for(const [t,c] of tf){const i=this.vocab.get(t);v[i]=(1+Math.log(c))*this.idf[i];norm+=v[i]*v[i]}
+    norm=Math.sqrt(norm)||1;
+    for(let i=0;i<v.length;i++)v[i]/=norm;
+    return v;
+  }
+  transform(docs){return docs.map(d=>this.transformOne(d))}
+}
+function smote(X,y,seed=42,k=5){
+  const rng=mulberry32(seed);
+  const byClass={};y.forEach((c,i)=>{(byClass[c]=byClass[c]||[]).push(i)});
+  const target=Math.max(...Object.values(byClass).map(a=>a.length));
+  const Xo=X.slice(),yo=y.slice();
+  for(const c of Object.keys(byClass)){
+    const idx=byClass[c];let need=target-idx.length;
+    if(need<=0||idx.length<2)continue;
+    const kk=Math.min(k,idx.length-1);
+    // neighbor lists within class
+    const neigh=idx.map(i=>{
+      const ds=idx.filter(j=>j!==i).map(j=>{let s=0;const a=X[i],b=X[j];for(let d=0;d<a.length;d++){const df=a[d]-b[d];s+=df*df}return[j,s]});
+      ds.sort((a,b)=>a[1]-b[1]);return ds.slice(0,kk).map(d=>d[0]);
+    });
+    let t=0;
+    while(need-->0){
+      const basePos=t%idx.length;t++;
+      const base=idx[basePos];
+      const nb=neigh[basePos][Math.floor(rng()*neigh[basePos].length)];
+      const gap=rng();const v=new Float64Array(X[base].length);
+      for(let d=0;d<v.length;d++)v[d]=X[base][d]+gap*(X[nb][d]-X[base][d]);
+      Xo.push(v);yo.push(c);
+    }
+  }
+  return {X:Xo,y:yo};
+}
+function classIndex(y){return y.map(c=>LABELS.indexOf(c))}
+class NaiveBayes{
+  fit(X,y){const yi=classIndex(y),C=LABELS.length,D=X[0].length;
+    this.logPrior=new Float64Array(C);this.logProb=[];
+    for(let c=0;c<C;c++){
+      const rows=X.filter((_,i)=>yi[i]===c);
+      this.logPrior[c]=Math.log((rows.length+1)/(X.length+C));
+      const sum=new Float64Array(D);let tot=0;
+      for(const r of rows)for(let d=0;d<D;d++){sum[d]+=Math.max(r[d],0);tot+=Math.max(r[d],0)}
+      const lp=new Float64Array(D);
+      for(let d=0;d<D;d++)lp[d]=Math.log((sum[d]+1)/(tot+D));
+      this.logProb.push(lp);
+    }return this}
+  predictOne(x){let best=0,bs=-Infinity;
+    for(let c=0;c<LABELS.length;c++){let s=this.logPrior[c];const lp=this.logProb[c];
+      for(let d=0;d<x.length;d++)if(x[d])s+=x[d]*lp[d];
+      if(s>bs){bs=s;best=c}}
+    return LABELS[best]}
+}
+class LogisticRegression{
+  fit(X,y){const yi=classIndex(y),C=LABELS.length,D=X[0].length;
+    this.W=Array.from({length:C},()=>new Float64Array(D));this.b=new Float64Array(C);
+    const lr=0.6,epochs=140,lambda=0.0005;
+    for(let e=0;e<epochs;e++){
+      const gW=Array.from({length:C},()=>new Float64Array(D)),gb=new Float64Array(C);
+      for(let i=0;i<X.length;i++){
+        const scores=this.scores(X[i]);const mx=Math.max(...scores);
+        const ex=scores.map(s=>Math.exp(s-mx));const sum=ex.reduce((a,b)=>a+b,0);
+        for(let c=0;c<C;c++){const err=ex[c]/sum-(yi[i]===c?1:0);gb[c]+=err;
+          const g=gW[c],x=X[i];for(let d=0;d<D;d++)if(x[d])g[d]+=err*x[d]}
+      }
+      const rate=lr/(1+e*0.02);
+      for(let c=0;c<C;c++){this.b[c]-=rate*gb[c]/X.length;
+        const w=this.W[c],g=gW[c];
+        for(let d=0;d<D;d++)w[d]-=rate*(g[d]/X.length+lambda*w[d])}
+    }return this}
+  scores(x){return this.W.map((w,c)=>{let s=this.b[c];for(let d=0;d<x.length;d++)if(x[d])s+=w[d]*x[d];return s})}
+  predictOne(x){const s=this.scores(x);return LABELS[s.indexOf(Math.max(...s))]}
+  predictProba(x){const s=this.scores(x),mx=Math.max(...s),ex=s.map(v=>Math.exp(v-mx)),sum=ex.reduce((a,b)=>a+b,0);
+    return ex.map(v=>v/sum)}
+}
+class LinearSVM{
+  fit(X,y){const yi=classIndex(y),C=LABELS.length,D=X[0].length;
+    this.W=Array.from({length:C},()=>new Float64Array(D));this.b=new Float64Array(C);
+    const rng=mulberry32(7),epochs=60,lambda=0.001;
+    for(let e=0;e<epochs;e++){
+      const order=shuffle(X.map((_,i)=>i),rng);const lr=0.35/(1+e*0.15);
+      for(const i of order){const x=X[i];
+        for(let c=0;c<C;c++){const target=yi[i]===c?1:-1;const w=this.W[c];
+          let s=this.b[c];for(let d=0;d<D;d++)if(x[d])s+=w[d]*x[d];
+          for(let d=0;d<D;d++)w[d]*=(1-lr*lambda);
+          if(target*s<1){for(let d=0;d<D;d++)if(x[d])w[d]+=lr*target*x[d];this.b[c]+=lr*target*0.1}
+        }
+      }
+    }return this}
+  predictOne(x){let best=0,bs=-Infinity;
+    this.W.forEach((w,c)=>{let s=this.b[c];for(let d=0;d<x.length;d++)if(x[d])s+=w[d]*x[d];
+      if(s>bs){bs=s;best=c}});
+    return LABELS[best]}
+}
+class KNN{
+  constructor(k=5){this.k=k}
+  fit(X,y){this.X=X;this.y=y;return this}
+  predictOne(x){
+    const ds=this.X.map((r,i)=>{let dot=0;for(let d=0;d<x.length;d++)dot+=x[d]*r[d];return[1-dot,i]});
+    ds.sort((a,b)=>a[0]-b[0]);
+    const votes={};for(let j=0;j<Math.min(this.k,ds.length);j++){const c=this.y[ds[j][1]];votes[c]=(votes[c]||0)+1/(ds[j][0]+0.01)}
+    return Object.entries(votes).sort((a,b)=>b[1]-a[1])[0][0];
+  }
+}
+function gini(counts,total){let s=0;for(const c of counts){const p=c/total;s+=p*p}return 1-s}
+class DecisionTree{
+  constructor(maxDepth=14,minLeaf=2,featureFrac=1,rng=null){this.maxDepth=maxDepth;this.minLeaf=minLeaf;this.featureFrac=featureFrac;this.rng=rng}
+  fit(X,y){this.D=X[0].length;this.root=this.build(X,classIndex(y),X.map((_,i)=>i),0);return this}
+  build(X,yi,idx,depth){
+    const counts=[0,0,0];idx.forEach(i=>counts[yi[i]]++);
+    const pred=counts.indexOf(Math.max(...counts));
+    if(depth>=this.maxDepth||idx.length<=this.minLeaf||counts.filter(c=>c>0).length===1)
+      return {leaf:true,pred};
+    let feats=X[0].length?Array.from({length:this.D},(_,d)=>d):[];
+    if(this.featureFrac<1&&this.rng){
+      const m=Math.max(16,Math.floor(this.D*0.12));
+      feats=shuffle(feats,this.rng).slice(0,m);
+    }
+    let best=null;
+    const total=idx.length;
+    for(const d of feats){
+      const vals=[...new Set(idx.map(i=>X[i][d]))].sort((a,b)=>a-b);
+      if(vals.length<2)continue;
+      const thresholds=vals.length<=16?vals.slice(0,-1).map((v,j)=>(v+vals[j+1])/2)
+        :[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9].map(q=>vals[Math.floor(q*(vals.length-1))]);
+      for(const th of new Set(thresholds)){
+        const lc=[0,0,0],rc=[0,0,0];let ln=0;
+        for(const i of idx){if(X[i][d]<=th){lc[yi[i]]++;ln++}else rc[yi[i]]++}
+        const rn=total-ln;
+        if(ln<this.minLeaf||rn<this.minLeaf)continue;
+        const score=(ln*gini(lc,ln)+rn*gini(rc,rn))/total;
+        if(!best||score<best.score)best={score,d,th};
+      }
+    }
+    if(!best)return {leaf:true,pred};
+    const left=idx.filter(i=>X[i][best.d]<=best.th),right=idx.filter(i=>X[i][best.d]>best.th);
+    if(!left.length||!right.length)return {leaf:true,pred};
+    return {leaf:false,d:best.d,th:best.th,left:this.build(X,yi,left,depth+1),right:this.build(X,yi,right,depth+1)};
+  }
+  predictOne(x){let n=this.root;while(!n.leaf)n=x[n.d]<=n.th?n.left:n.right;return LABELS[n.pred]}
+}
+class RandomForest{
+  constructor(trees=60){this.trees=trees}
+  fit(X,y){const rng=mulberry32(99);this.models=[];
+    for(let t=0;t<this.trees;t++){
+      const idx=Array.from({length:X.length},()=>Math.floor(rng()*X.length));
+      const tree=new DecisionTree(14,2,0.5,rng);
+      tree.fit(idx.map(i=>X[i]),idx.map(i=>y[i]));
+      this.models.push(tree);
+    }return this}
+  predictOne(x){const votes={};
+    for(const m of this.models){const c=m.predictOne(x);votes[c]=(votes[c]||0)+1}
+    return Object.entries(votes).sort((a,b)=>b[1]-a[1])[0][0]}
+}
+const ALGORITHMS=[
+  ["Naive Bayes",()=>new NaiveBayes()],
+  ["Logistic Regression",()=>new LogisticRegression()],
+  ["SVM",()=>new LinearSVM()],
+  ["KNN",()=>new KNN(5)],
+  ["Decision Tree",()=>new DecisionTree()],
+  ["Random Forest",()=>new RandomForest(60)],
+];
+function stratifiedFolds(y,k,seed=42){
+  const rng=mulberry32(seed);const folds=Array.from({length:k},()=>[]);
+  for(const c of LABELS){
+    const idx=shuffle(y.map((v,i)=>v===c?i:-1).filter(i=>i>=0),rng);
+    idx.forEach((v,j)=>folds[j%k].push(v));
+  }
+  return folds;
+}
+function metrics(yTrue,yPred){
+  const C=LABELS.length,cm=Array.from({length:C},()=>Array(C).fill(0));
+  yTrue.forEach((t,i)=>{cm[LABELS.indexOf(t)][LABELS.indexOf(yPred[i])]++});
+  const per={};let acc=0;
+  LABELS.forEach((c,i)=>{
+    const tp=cm[i][i],fp=cm.reduce((s,r)=>s+r[i],0)-tp,fn=cm[i].reduce((a,b)=>a+b,0)-tp;
+    const p=tp+fp?tp/(tp+fp):0,r=tp+fn?tp/(tp+fn):0,f=p+r?2*p*r/(p+r):0;
+    per[c]={precision:p,recall:r,f1:f,support:cm[i].reduce((a,b)=>a+b,0)};acc+=tp;
+  });
+  const macro=k=>LABELS.reduce((s,c)=>s+per[c][k],0)/C;
+  return {accuracy:yTrue.length?acc/yTrue.length:0,precision:macro("precision"),recall:macro("recall"),
+    f1:macro("f1"),perClass:per,confusion:cm};
+}
+function runExperiment(docs,y,opts={}){
+  const k=opts.k||5,maxN=opts.maxN||2,maxFeat=opts.maxFeat||800,minDf=opts.minDf||2;
+  const folds=stratifiedFolds(y,k);
+  const results=[];
+  for(const useSmote of [false,true]){
+    for(const [name,make] of ALGORITHMS){
+      const pred=new Array(y.length);const foldMetrics=[];
+      for(let f=0;f<k;f++){
+        const testIdx=folds[f],testSet=new Set(testIdx);
+        const trainIdx=y.map((_,i)=>i).filter(i=>!testSet.has(i));
+        const tf=new Tfidf(maxN,maxFeat,minDf).fit(trainIdx.map(i=>docs[i]));
+        let Xtr=tf.transform(trainIdx.map(i=>docs[i])),ytr=trainIdx.map(i=>y[i]);
+        if(useSmote){const s=smote(Xtr,ytr,42+f);Xtr=s.X;ytr=s.y}
+        const model=make().fit(Xtr,ytr);
+        const fp=[];
+        for(const i of testIdx){pred[i]=model.predictOne(tf.transformOne(docs[i]));fp.push(pred[i])}
+        foldMetrics.push(metrics(testIdx.map(i=>y[i]),fp));
+      }
+      // holdout 80/20 stratified
+      const rng=mulberry32(123);let trIdx=[],teIdx=[];
+      for(const c of LABELS){
+        const idx=shuffle(y.map((v,i)=>v===c?i:-1).filter(i=>i>=0),rng);
+        const cut=Math.max(1,Math.round(idx.length*0.8));
+        trIdx.push(...idx.slice(0,cut));teIdx.push(...idx.slice(cut));
+      }
+      const tfH=new Tfidf(maxN,maxFeat,minDf).fit(trIdx.map(i=>docs[i]));
+      let Xh=tfH.transform(trIdx.map(i=>docs[i])),yh=trIdx.map(i=>y[i]);
+      if(useSmote){const s=smote(Xh,yh,777);Xh=s.X;yh=s.y}
+      const modelH=make().fit(Xh,yh);
+      const holdPred=teIdx.map(i=>modelH.predictOne(tfH.transformOne(docs[i])));
+      results.push({scenario:useSmote?"SMOTE":"Tanpa SMOTE",algorithm:name,
+        cv:metrics(y,pred),folds:foldMetrics,holdout:metrics(teIdx.map(i=>y[i]),holdPred),
+        predictions:pred});
+    }
+  }
+  return results;
+}
+//CORE_END
+const SAMPLE=[["2026-10-02", "Kecewa banget, aplikasinya sering error dan lemot, tidak akan order lagi.", "negatif"], ["2026-10-02", "Nggak nyesel beli, respon admin cepat dan solutif, terima kasih banyak ya.", "positif"], ["2026-10-03", "Kapok, pengiriman lambat banget, sudah seminggu belum sampai, tidak akan order lagi.", "negatif"], ["2026-10-03", "Netral saja, rasanya biasa, tidak istimewa tapi tidak buruk, cukup untuk sekarang.", "netral"], ["2026-10-03", "Oke lah, tampilannya sederhana dan mudah dipahami, mungkin akan coba lagi lain waktu.", "netral"], ["2026-10-03", "Puas banget, pelayanannya ramah dan sangat membantu, pasti bakal order lagi!.", "positif"], ["2026-10-03", "Standar, pelayanan cukup ramah, prosesnya normal, cukup untuk sekarang.", "netral"], ["2026-10-04", "Nggak nyesel beli, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.", "positif"], ["2026-10-04", "Senang sekali, prosesnya cepat dan hasilnya memuaskan, nggak kecewa sama sekali.", "positif"], ["2026-10-04", "Senang sekali, respon admin cepat dan solutif, sukses terus untuk tokonya.", "positif"], ["2026-10-05", "Nyesel beli, sudah komplain berkali-kali tidak ada solusi, jangan beli di sini.", "negatif"], ["2026-10-05", "Pengalaman yang menyenangkan, respon admin cepat dan solutif, terima kasih banyak ya.", "positif"], ["2026-10-06", "Keren, fiturnya lengkap dan gampang dipakai, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-10-06", "Lumayan, rasanya biasa, tidak istimewa tapi tidak buruk, mungkin akan coba lagi lain waktu.", "netral"], ["2026-10-06", "Mantap, sudah langganan dan selalu konsisten bagus, patut dicoba.", "positif"], ["2026-10-06", "Standar, pengiriman sesuai estimasi, barang datang dalam kondisi baik, sesuai ekspektasi awal.", "netral"], ["2026-10-07", "Netral saja, pengiriman sesuai estimasi, barang datang dalam kondisi baik, tidak ada keluhan berarti.", "netral"], ["2026-10-07", "Nggak nyesel beli, pengiriman cepat, packing aman, barang mulus, sukses terus untuk tokonya.", "positif"], ["2026-10-07", "Puas banget, prosesnya cepat dan hasilnya memuaskan, pasti bakal order lagi!.", "positif"], ["2026-10-07", "Recommended banget, kinerjanya stabil, nggak pernah error, patut dicoba.", "positif"], ["2026-10-07", "Recommended banget, pengiriman cepat, packing aman, barang mulus, patut dicoba.", "positif"], ["2026-10-08", "Cukup, pengiriman sesuai estimasi, barang datang dalam kondisi baik, mungkin akan coba lagi lain waktu.", "netral"], ["2026-10-08", "Keren, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.", "positif"], ["2026-10-08", "Lumayan, harga segini memang pasaran, biasa saja menurut saya.", "netral"], ["2026-10-09", "Jelek sekali, harganya mahal tapi kualitasnya buruk, tidak akan order lagi.", "negatif"], ["2026-10-09", "Keren, barangnya bagus, rapi, dan sesuai deskripsi, nggak kecewa sama sekali.", "positif"], ["2026-10-09", "Netral saja, barang berfungsi sebagaimana mestinya, sesuai ekspektasi awal.", "netral"], ["2026-10-10", "Biasa saja, barang berfungsi sebagaimana mestinya, mungkin akan coba lagi lain waktu.", "netral"], ["2026-10-10", "Mantap, barangnya bagus, rapi, dan sesuai deskripsi, terima kasih banyak ya.", "positif"], ["2026-10-10", "Oke lah, barang berfungsi sebagaimana mestinya, biasa saja menurut saya.", "netral"], ["2026-10-11", "Jelek sekali, pengiriman lambat banget, sudah seminggu belum sampai, sangat tidak recommended.", "negatif"], ["2026-10-11", "Pengalaman yang menyenangkan, pelayanannya ramah dan sangat membantu, bintang lima pokoknya.", "positif"], ["2026-10-11", "Recommended banget, rasanya enak dan porsinya banyak, terima kasih banyak ya.", "positif"], ["2026-10-12", "Keren, kinerjanya stabil, nggak pernah error, pasti bakal order lagi!.", "positif"], ["2026-10-12", "Lumayan, fiturnya cukup untuk kebutuhan sehari-hari, sesuai ekspektasi awal.", "netral"], ["2026-10-12", "Mantap, pengiriman cepat, packing aman, barang mulus, nggak kecewa sama sekali.", "positif"], ["2026-10-12", "Senang sekali, pengiriman cepat, packing aman, barang mulus, sukses terus untuk tokonya.", "positif"], ["2026-10-12", "Standar, tampilannya sederhana dan mudah dipahami, biasa saja menurut saya.", "netral"], ["2026-10-13", "Kecewa banget, sudah komplain berkali-kali tidak ada solusi, jangan beli di sini.", "negatif"], ["2026-10-13", "Keren, rasanya enak dan porsinya banyak, patut dicoba.", "positif"], ["2026-10-13", "Parah, harganya mahal tapi kualitasnya buruk, sangat tidak recommended.", "negatif"], ["2026-10-13", "Senang sekali, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-10-14", "Cukup, pengalaman belanja seperti umumnya, cukup untuk sekarang.", "netral"], ["2026-10-14", "Luar biasa, pelayanannya ramah dan sangat membantu, pasti bakal order lagi!.", "positif"], ["2026-10-15", "Nggak nyesel beli, fiturnya lengkap dan gampang dipakai, nggak kecewa sama sekali.", "positif"], ["2026-10-15", "Recommended banget, respon admin cepat dan solutif, patut dicoba.", "positif"], ["2026-10-16", "Nggak nyesel beli, pelayanannya ramah dan sangat membantu, patut dicoba.", "positif"], ["2026-10-16", "Nyesel beli, fiturnya banyak bug dan sering crash, mohon segera diperbaiki.", "negatif"], ["2026-10-16", "Oke lah, fiturnya cukup untuk kebutuhan sehari-hari, sesuai ekspektasi awal.", "netral"], ["2026-10-16", "Oke lah, tidak ada yang spesial, tapi juga tidak mengecewakan, cukup untuk sekarang.", "netral"], ["2026-10-16", "Parah, fiturnya banyak bug dan sering crash, mohon segera diperbaiki.", "negatif"], ["2026-10-17", "Jelek sekali, pengiriman lambat banget, sudah seminggu belum sampai, tolong tanggung jawabnya.", "negatif"], ["2026-10-17", "Oke lah, tampilannya sederhana dan mudah dipahami, sesuai ekspektasi awal.", "netral"], ["2026-10-17", "Puas banget, barangnya bagus, rapi, dan sesuai deskripsi, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-10-18", "Keren, pelayanannya ramah dan sangat membantu, terima kasih banyak ya.", "positif"], ["2026-10-18", "Pengalaman yang menyenangkan, fiturnya lengkap dan gampang dipakai, patut dicoba.", "positif"], ["2026-10-18", "Recommended banget, prosesnya cepat dan hasilnya memuaskan, sukses terus untuk tokonya.", "positif"], ["2026-10-19", "Cukup, barang berfungsi sebagaimana mestinya, biasa saja menurut saya.", "netral"], ["2026-10-19", "Keren, prosesnya cepat dan hasilnya memuaskan, nggak kecewa sama sekali.", "positif"], ["2026-10-19", "Mantap, rasanya enak dan porsinya banyak, puas dengan hasilnya.", "positif"], ["2026-10-19", "Netral saja, rasanya biasa, tidak istimewa tapi tidak buruk, tidak ada keluhan berarti.", "netral"], ["2026-10-19", "Puas banget, harganya terjangkau tapi kualitasnya premium, nggak kecewa sama sekali.", "positif"], ["2026-10-19", "Puas banget, pelayanannya ramah dan sangat membantu, nggak kecewa sama sekali.", "positif"], ["2026-10-19", "Recommended banget, barangnya bagus, rapi, dan sesuai deskripsi, terima kasih banyak ya.", "positif"], ["2026-10-20", "Cukup, tidak ada yang spesial, tapi juga tidak mengecewakan, mungkin akan coba lagi lain waktu.", "netral"], ["2026-10-20", "Standar, pengalaman belanja seperti umumnya, tidak ada keluhan berarti.", "netral"], ["2026-10-21", "Cukup, rasanya biasa, tidak istimewa tapi tidak buruk, sesuai ekspektasi awal.", "netral"], ["2026-10-21", "Netral saja, tidak ada yang spesial, tapi juga tidak mengecewakan, biasa saja menurut saya.", "netral"], ["2026-10-22", "Lumayan, kualitasnya standar sesuai harga yang dibayar, tidak ada keluhan berarti.", "netral"], ["2026-10-22", "Lumayan, tampilannya sederhana dan mudah dipahami, mungkin akan coba lagi lain waktu.", "netral"], ["2026-10-23", "Biasa saja, harga segini memang pasaran, mungkin akan coba lagi lain waktu.", "netral"], ["2026-10-23", "Luar biasa, sudah langganan dan selalu konsisten bagus, patut dicoba.", "positif"], ["2026-10-23", "Netral saja, kualitasnya standar sesuai harga yang dibayar, sesuai ekspektasi awal.", "netral"], ["2026-10-23", "Puas banget, rasanya enak dan porsinya banyak, bintang lima pokoknya.", "positif"], ["2026-10-23", "Puas banget, rasanya enak dan porsinya banyak, terima kasih banyak ya.", "positif"], ["2026-10-23", "Sangat mengecewakan, packing asal-asalan sampai barang penyok, mohon segera diperbaiki.", "negatif"], ["2026-10-23", "Senang sekali, prosesnya cepat dan hasilnya memuaskan, terima kasih banyak ya.", "positif"], ["2026-10-24", "Nggak nyesel beli, respon admin cepat dan solutif, nggak kecewa sama sekali.", "positif"], ["2026-10-25", "Luar biasa, pengiriman cepat, packing aman, barang mulus, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-10-25", "Pengalaman buruk, admin slow respon dan tidak membantu sama sekali, jangan beli di sini.", "negatif"], ["2026-10-25", "Senang sekali, respon admin cepat dan solutif, pasti bakal order lagi!.", "positif"], ["2026-10-26", "Nyesel beli, admin slow respon dan tidak membantu sama sekali, bintang satu dulu.", "negatif"], ["2026-10-26", "Recommended banget, fiturnya lengkap dan gampang dipakai, nggak kecewa sama sekali.", "positif"], ["2026-10-26", "Recommended banget, rasanya enak dan porsinya banyak, patut dicoba.", "positif"], ["2026-10-27", "Kecewa banget, harganya mahal tapi kualitasnya buruk, tidak akan order lagi.", "negatif"], ["2026-10-27", "Luar biasa, rasanya enak dan porsinya banyak, bintang lima pokoknya.", "positif"], ["2026-10-27", "Oke lah, harga segini memang pasaran, tidak ada keluhan berarti.", "netral"], ["2026-10-27", "Pengalaman yang menyenangkan, barangnya bagus, rapi, dan sesuai deskripsi, sukses terus untuk tokonya.", "positif"], ["2026-10-27", "Sangat mengecewakan, pengiriman lambat banget, sudah seminggu belum sampai, bintang satu dulu.", "negatif"], ["2026-10-27", "Sangat mengecewakan, pengiriman lambat banget, sudah seminggu belum sampai, mohon segera diperbaiki.", "negatif"], ["2026-10-27", "Senang sekali, pengiriman cepat, packing aman, barang mulus, terima kasih banyak ya.", "positif"], ["2026-10-28", "Biasa saja, pelayanan cukup ramah, prosesnya normal, biasa saja menurut saya.", "netral"], ["2026-10-28", "Keren, rasanya enak dan porsinya banyak, puas dengan hasilnya.", "positif"], ["2026-10-28", "Pengalaman yang menyenangkan, sudah langganan dan selalu konsisten bagus, puas dengan hasilnya.", "positif"], ["2026-10-29", "Nggak nyesel beli, rasanya enak dan porsinya banyak, bintang lima pokoknya.", "positif"], ["2026-10-30", "Keren, barangnya bagus, rapi, dan sesuai deskripsi, puas dengan hasilnya.", "positif"], ["2026-10-30", "Puas banget, fiturnya lengkap dan gampang dipakai, bintang lima pokoknya.", "positif"], ["2026-10-31", "Luar biasa, pengiriman cepat, packing aman, barang mulus, terima kasih banyak ya.", "positif"], ["2026-10-31", "Puas banget, respon admin cepat dan solutif, sukses terus untuk tokonya.", "positif"], ["2026-10-31", "Senang sekali, kinerjanya stabil, nggak pernah error, patut dicoba.", "positif"], ["2026-10-31", "Standar, pengalaman belanja seperti umumnya, cukup untuk sekarang.", "netral"], ["2026-11-01", "Netral saja, pengalaman belanja seperti umumnya, sesuai ekspektasi awal.", "netral"], ["2026-11-01", "Parah, pesanan salah kirim dan proses refund ribet, bintang satu dulu.", "negatif"], ["2026-11-01", "Parah, rasanya hambar dan tidak segar, bintang satu dulu.", "negatif"], ["2026-11-01", "Puas banget, harganya terjangkau tapi kualitasnya premium, puas dengan hasilnya.", "positif"], ["2026-11-02", "Luar biasa, fiturnya lengkap dan gampang dipakai, puas dengan hasilnya.", "positif"], ["2026-11-02", "Netral saja, pengiriman sesuai estimasi, barang datang dalam kondisi baik, biasa saja menurut saya.", "netral"], ["2026-11-02", "Nggak nyesel beli, respon admin cepat dan solutif, bintang lima pokoknya.", "positif"], ["2026-11-02", "Senang sekali, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.", "positif"], ["2026-11-03", "Mantap, prosesnya cepat dan hasilnya memuaskan, bintang lima pokoknya.", "positif"], ["2026-11-03", "Puas banget, respon admin cepat dan solutif, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-11-04", "Cukup, tidak ada yang spesial, tapi juga tidak mengecewakan, tidak ada keluhan berarti.", "netral"], ["2026-11-04", "Pengalaman yang menyenangkan, prosesnya cepat dan hasilnya memuaskan, patut dicoba.", "positif"], ["2026-11-05", "Luar biasa, kinerjanya stabil, nggak pernah error, sukses terus untuk tokonya.", "positif"], ["2026-11-05", "Nggak nyesel beli, respon admin cepat dan solutif, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-11-05", "Pengalaman buruk, harganya mahal tapi kualitasnya buruk, tidak akan order lagi.", "negatif"], ["2026-11-05", "Puas banget, harganya terjangkau tapi kualitasnya premium, terima kasih banyak ya.", "positif"], ["2026-11-06", "Cukup, pelayanan cukup ramah, prosesnya normal, biasa saja menurut saya.", "netral"], ["2026-11-06", "Luar biasa, barangnya bagus, rapi, dan sesuai deskripsi, bintang lima pokoknya.", "positif"], ["2026-11-06", "Lumayan, fiturnya cukup untuk kebutuhan sehari-hari, biasa saja menurut saya.", "netral"], ["2026-11-06", "Nyesel beli, rasanya hambar dan tidak segar, mohon segera diperbaiki.", "negatif"], ["2026-11-06", "Puas banget, barangnya bagus, rapi, dan sesuai deskripsi, patut dicoba.", "positif"], ["2026-11-06", "Senang sekali, kinerjanya stabil, nggak pernah error, nggak kecewa sama sekali.", "positif"], ["2026-11-07", "Jelek sekali, harganya mahal tapi kualitasnya buruk, sangat tidak recommended.", "negatif"], ["2026-11-07", "Netral saja, harga segini memang pasaran, tidak ada keluhan berarti.", "netral"], ["2026-11-08", "Kapok, sudah komplain berkali-kali tidak ada solusi, tolong tanggung jawabnya.", "negatif"], ["2026-11-08", "Parah, admin slow respon dan tidak membantu sama sekali, bintang satu dulu.", "negatif"], ["2026-11-09", "Mantap, respon admin cepat dan solutif, nggak kecewa sama sekali.", "positif"], ["2026-11-09", "Oke lah, rasanya biasa, tidak istimewa tapi tidak buruk, tidak ada keluhan berarti.", "netral"], ["2026-11-09", "Pengalaman yang menyenangkan, kinerjanya stabil, nggak pernah error, pasti bakal order lagi!.", "positif"], ["2026-11-09", "Puas banget, harganya terjangkau tapi kualitasnya premium, sukses terus untuk tokonya.", "positif"], ["2026-11-09", "Recommended banget, rasanya enak dan porsinya banyak, sukses terus untuk tokonya.", "positif"], ["2026-11-09", "Senang sekali, kinerjanya stabil, nggak pernah error, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-11-10", "Cukup, harga segini memang pasaran, tidak ada keluhan berarti.", "netral"], ["2026-11-10", "Luar biasa, sudah langganan dan selalu konsisten bagus, pasti bakal order lagi!.", "positif"], ["2026-11-10", "Lumayan, tidak ada yang spesial, tapi juga tidak mengecewakan, biasa saja menurut saya.", "netral"], ["2026-11-10", "Senang sekali, barangnya bagus, rapi, dan sesuai deskripsi, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-11-11", "Biasa saja, tampilannya sederhana dan mudah dipahami, sesuai ekspektasi awal.", "netral"], ["2026-11-11", "Kapok, harganya mahal tapi kualitasnya buruk, tolong tanggung jawabnya.", "negatif"], ["2026-11-11", "Nggak nyesel beli, sudah langganan dan selalu konsisten bagus, puas dengan hasilnya.", "positif"], ["2026-11-11", "Puas banget, pelayanannya ramah dan sangat membantu, bintang lima pokoknya.", "positif"], ["2026-11-12", "Kecewa banget, admin slow respon dan tidak membantu sama sekali, jangan beli di sini.", "negatif"], ["2026-11-12", "Standar, rasanya biasa, tidak istimewa tapi tidak buruk, tidak ada keluhan berarti.", "netral"], ["2026-11-13", "Jelek sekali, harganya mahal tapi kualitasnya buruk, tolong tanggung jawabnya.", "negatif"], ["2026-11-13", "Kecewa banget, sudah komplain berkali-kali tidak ada solusi, bintang satu dulu.", "negatif"], ["2026-11-13", "Lumayan, pengalaman belanja seperti umumnya, sesuai ekspektasi awal.", "netral"], ["2026-11-14", "Luar biasa, barangnya bagus, rapi, dan sesuai deskripsi, nggak kecewa sama sekali.", "positif"], ["2026-11-14", "Puas banget, prosesnya cepat dan hasilnya memuaskan, sukses terus untuk tokonya.", "positif"], ["2026-11-15", "Biasa saja, tidak ada yang spesial, tapi juga tidak mengecewakan, cukup untuk sekarang.", "netral"], ["2026-11-15", "Pengalaman yang menyenangkan, pelayanannya ramah dan sangat membantu, nggak kecewa sama sekali.", "positif"], ["2026-11-16", "Cukup, pengalaman belanja seperti umumnya, biasa saja menurut saya.", "netral"], ["2026-11-16", "Kapok, packing asal-asalan sampai barang penyok, sangat tidak recommended.", "negatif"], ["2026-11-16", "Mantap, sudah langganan dan selalu konsisten bagus, bintang lima pokoknya.", "positif"], ["2026-11-16", "Parah, packing asal-asalan sampai barang penyok, tolong tanggung jawabnya.", "negatif"], ["2026-11-16", "Puas banget, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-11-16", "Standar, harga segini memang pasaran, biasa saja menurut saya.", "netral"], ["2026-11-17", "Nyesel beli, pengiriman lambat banget, sudah seminggu belum sampai, mohon segera diperbaiki.", "negatif"], ["2026-11-17", "Pengalaman yang menyenangkan, sudah langganan dan selalu konsisten bagus, pasti bakal order lagi!.", "positif"], ["2026-11-17", "Recommended banget, harganya terjangkau tapi kualitasnya premium, puas dengan hasilnya.", "positif"], ["2026-11-18", "Lumayan, pelayanan cukup ramah, prosesnya normal, mungkin akan coba lagi lain waktu.", "netral"], ["2026-11-18", "Mantap, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.", "positif"], ["2026-11-18", "Nggak nyesel beli, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-11-19", "Lumayan, kualitasnya standar sesuai harga yang dibayar, cukup untuk sekarang.", "netral"], ["2026-11-20", "Cukup, pelayanan cukup ramah, prosesnya normal, cukup untuk sekarang.", "netral"], ["2026-11-20", "Lumayan, tidak ada yang spesial, tapi juga tidak mengecewakan, cukup untuk sekarang.", "netral"], ["2026-11-20", "Netral saja, barang berfungsi sebagaimana mestinya, biasa saja menurut saya.", "netral"], ["2026-11-20", "Netral saja, tidak ada yang spesial, tapi juga tidak mengecewakan, tidak ada keluhan berarti.", "netral"], ["2026-11-20", "Nggak nyesel beli, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.", "positif"], ["2026-11-20", "Puas banget, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.", "positif"], ["2026-11-20", "Senang sekali, rasanya enak dan porsinya banyak, pasti bakal order lagi!.", "positif"], ["2026-11-21", "Jelek sekali, pengiriman lambat banget, sudah seminggu belum sampai, tidak akan order lagi.", "negatif"], ["2026-11-21", "Puas banget, prosesnya cepat dan hasilnya memuaskan, bintang lima pokoknya.", "positif"], ["2026-11-22", "Mantap, kinerjanya stabil, nggak pernah error, sukses terus untuk tokonya.", "positif"], ["2026-11-22", "Puas banget, respon admin cepat dan solutif, puas dengan hasilnya.", "positif"], ["2026-11-22", "Puas banget, sudah langganan dan selalu konsisten bagus, puas dengan hasilnya.", "positif"], ["2026-11-23", "Luar biasa, fiturnya lengkap dan gampang dipakai, sukses terus untuk tokonya.", "positif"], ["2026-11-23", "Mantap, kinerjanya stabil, nggak pernah error, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-11-23", "Mantap, kinerjanya stabil, nggak pernah error, puas dengan hasilnya.", "positif"], ["2026-11-23", "Netral saja, fiturnya cukup untuk kebutuhan sehari-hari, cukup untuk sekarang.", "netral"], ["2026-11-23", "Sangat mengecewakan, harganya mahal tapi kualitasnya buruk, mohon segera diperbaiki.", "negatif"], ["2026-11-24", "Biasa saja, fiturnya cukup untuk kebutuhan sehari-hari, cukup untuk sekarang.", "netral"], ["2026-11-24", "Jelek sekali, rasanya hambar dan tidak segar, bintang satu dulu.", "negatif"], ["2026-11-24", "Netral saja, pengalaman belanja seperti umumnya, tidak ada keluhan berarti.", "netral"], ["2026-11-24", "Pengalaman yang menyenangkan, kinerjanya stabil, nggak pernah error, sukses terus untuk tokonya.", "positif"], ["2026-11-25", "Biasa saja, fiturnya cukup untuk kebutuhan sehari-hari, sesuai ekspektasi awal.", "netral"], ["2026-11-25", "Keren, pelayanannya ramah dan sangat membantu, pasti bakal order lagi!.", "positif"], ["2026-11-25", "Nyesel beli, sudah komplain berkali-kali tidak ada solusi, tidak akan order lagi.", "negatif"], ["2026-11-25", "Oke lah, tidak ada yang spesial, tapi juga tidak mengecewakan, mungkin akan coba lagi lain waktu.", "netral"], ["2026-11-26", "Keren, respon admin cepat dan solutif, nggak kecewa sama sekali.", "positif"], ["2026-11-26", "Puas banget, sudah langganan dan selalu konsisten bagus, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-11-27", "Mantap, barangnya bagus, rapi, dan sesuai deskripsi, patut dicoba.", "positif"], ["2026-11-27", "Parah, harganya mahal tapi kualitasnya buruk, jangan beli di sini.", "negatif"], ["2026-11-27", "Puas banget, prosesnya cepat dan hasilnya memuaskan, terima kasih banyak ya.", "positif"], ["2026-11-28", "Netral saja, tampilannya sederhana dan mudah dipahami, mungkin akan coba lagi lain waktu.", "netral"], ["2026-11-28", "Nggak nyesel beli, prosesnya cepat dan hasilnya memuaskan, pasti bakal order lagi!.", "positif"], ["2026-11-28", "Nyesel beli, packing asal-asalan sampai barang penyok, tolong tanggung jawabnya.", "negatif"], ["2026-11-28", "Puas banget, sudah langganan dan selalu konsisten bagus, patut dicoba.", "positif"], ["2026-11-29", "Kapok, pengiriman lambat banget, sudah seminggu belum sampai, tolong tanggung jawabnya.", "negatif"], ["2026-11-29", "Lumayan, fiturnya cukup untuk kebutuhan sehari-hari, cukup untuk sekarang.", "netral"], ["2026-11-29", "Pengalaman yang menyenangkan, harganya terjangkau tapi kualitasnya premium, sukses terus untuk tokonya.", "positif"], ["2026-11-30", "Luar biasa, fiturnya lengkap dan gampang dipakai, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-11-30", "Netral saja, pelayanan cukup ramah, prosesnya normal, sesuai ekspektasi awal.", "netral"], ["2026-12-01", "Jelek sekali, admin slow respon dan tidak membantu sama sekali, jangan beli di sini.", "negatif"], ["2026-12-01", "Nggak nyesel beli, fiturnya lengkap dan gampang dipakai, puas dengan hasilnya.", "positif"], ["2026-12-01", "Senang sekali, harganya terjangkau tapi kualitasnya premium, patut dicoba.", "positif"], ["2026-12-02", "Parah, barangnya rusak dan tidak sesuai foto, jangan beli di sini.", "negatif"], ["2026-12-02", "Parah, rasanya hambar dan tidak segar, mohon segera diperbaiki.", "negatif"], ["2026-12-02", "Sangat mengecewakan, admin slow respon dan tidak membantu sama sekali, tolong tanggung jawabnya.", "negatif"], ["2026-12-02", "Sangat mengecewakan, sudah komplain berkali-kali tidak ada solusi, tidak akan order lagi.", "negatif"], ["2026-12-02", "Senang sekali, respon admin cepat dan solutif, patut dicoba.", "positif"], ["2026-12-03", "Biasa saja, pengiriman sesuai estimasi, barang datang dalam kondisi baik, tidak ada keluhan berarti.", "netral"], ["2026-12-03", "Lumayan, kualitasnya standar sesuai harga yang dibayar, biasa saja menurut saya.", "netral"], ["2026-12-03", "Puas banget, fiturnya lengkap dan gampang dipakai, pasti bakal order lagi!.", "positif"], ["2026-12-03", "Senang sekali, pengiriman cepat, packing aman, barang mulus, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-12-04", "Biasa saja, rasanya biasa, tidak istimewa tapi tidak buruk, cukup untuk sekarang.", "netral"], ["2026-12-05", "Biasa saja, rasanya biasa, tidak istimewa tapi tidak buruk, mungkin akan coba lagi lain waktu.", "netral"], ["2026-12-05", "Cukup, barang berfungsi sebagaimana mestinya, mungkin akan coba lagi lain waktu.", "netral"], ["2026-12-05", "Lumayan, rasanya biasa, tidak istimewa tapi tidak buruk, tidak ada keluhan berarti.", "netral"], ["2026-12-05", "Puas banget, kinerjanya stabil, nggak pernah error, terima kasih banyak ya.", "positif"], ["2026-12-05", "Standar, kualitasnya standar sesuai harga yang dibayar, cukup untuk sekarang.", "netral"], ["2026-12-07", "Biasa saja, rasanya biasa, tidak istimewa tapi tidak buruk, biasa saja menurut saya.", "netral"], ["2026-12-07", "Kapok, barangnya rusak dan tidak sesuai foto, bintang satu dulu.", "negatif"], ["2026-12-07", "Luar biasa, harganya terjangkau tapi kualitasnya premium, patut dicoba.", "positif"], ["2026-12-07", "Pengalaman yang menyenangkan, pengiriman cepat, packing aman, barang mulus, bintang lima pokoknya.", "positif"], ["2026-12-07", "Pengalaman yang menyenangkan, respon admin cepat dan solutif, puas dengan hasilnya.", "positif"], ["2026-12-08", "Jelek sekali, pesanan salah kirim dan proses refund ribet, jangan beli di sini.", "negatif"], ["2026-12-08", "Keren, pengiriman cepat, packing aman, barang mulus, terima kasih banyak ya.", "positif"], ["2026-12-08", "Nggak nyesel beli, prosesnya cepat dan hasilnya memuaskan, terima kasih banyak ya.", "positif"], ["2026-12-08", "Pengalaman buruk, rasanya hambar dan tidak segar, tolong tanggung jawabnya.", "negatif"], ["2026-12-08", "Sangat mengecewakan, barangnya rusak dan tidak sesuai foto, tidak akan order lagi.", "negatif"], ["2026-12-09", "Lumayan, tampilannya sederhana dan mudah dipahami, sesuai ekspektasi awal.", "netral"], ["2026-12-09", "Sangat mengecewakan, rasanya hambar dan tidak segar, tidak akan order lagi.", "negatif"], ["2026-12-10", "Keren, kinerjanya stabil, nggak pernah error, nggak kecewa sama sekali.", "positif"], ["2026-12-10", "Luar biasa, rasanya enak dan porsinya banyak, patut dicoba.", "positif"], ["2026-12-10", "Lumayan, kualitasnya standar sesuai harga yang dibayar, sesuai ekspektasi awal.", "netral"], ["2026-12-10", "Lumayan, tampilannya sederhana dan mudah dipahami, biasa saja menurut saya.", "netral"], ["2026-12-10", "Lumayan, tidak ada yang spesial, tapi juga tidak mengecewakan, mungkin akan coba lagi lain waktu.", "netral"], ["2026-12-10", "Nggak nyesel beli, pengiriman cepat, packing aman, barang mulus, puas dengan hasilnya.", "positif"], ["2026-12-11", "Standar, fiturnya cukup untuk kebutuhan sehari-hari, sesuai ekspektasi awal.", "netral"], ["2026-12-12", "Cukup, tampilannya sederhana dan mudah dipahami, biasa saja menurut saya.", "netral"], ["2026-12-12", "Kapok, rasanya hambar dan tidak segar, tidak akan order lagi.", "negatif"], ["2026-12-12", "Keren, respon admin cepat dan solutif, sukses terus untuk tokonya.", "positif"], ["2026-12-12", "Mantap, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.", "positif"], ["2026-12-12", "Netral saja, rasanya biasa, tidak istimewa tapi tidak buruk, biasa saja menurut saya.", "netral"], ["2026-12-12", "Nggak nyesel beli, fiturnya lengkap dan gampang dipakai, pasti bakal order lagi!.", "positif"], ["2026-12-13", "Oke lah, pengalaman belanja seperti umumnya, sesuai ekspektasi awal.", "netral"], ["2026-12-13", "Parah, barangnya rusak dan tidak sesuai foto, mohon segera diperbaiki.", "negatif"], ["2026-12-14", "Lumayan, barang berfungsi sebagaimana mestinya, mungkin akan coba lagi lain waktu.", "netral"], ["2026-12-14", "Mantap, prosesnya cepat dan hasilnya memuaskan, sukses terus untuk tokonya.", "positif"], ["2026-12-15", "Jelek sekali, pengiriman lambat banget, sudah seminggu belum sampai, jangan beli di sini.", "negatif"], ["2026-12-15", "Luar biasa, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-12-15", "Lumayan, harga segini memang pasaran, sesuai ekspektasi awal.", "netral"], ["2026-12-15", "Netral saja, tidak ada yang spesial, tapi juga tidak mengecewakan, cukup untuk sekarang.", "netral"], ["2026-12-15", "Nyesel beli, admin slow respon dan tidak membantu sama sekali, jangan beli di sini.", "negatif"], ["2026-12-15", "Oke lah, pengiriman sesuai estimasi, barang datang dalam kondisi baik, tidak ada keluhan berarti.", "netral"], ["2026-12-15", "Recommended banget, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.", "positif"], ["2026-12-16", "Jelek sekali, admin slow respon dan tidak membantu sama sekali, sangat tidak recommended.", "negatif"], ["2026-12-16", "Senang sekali, pengiriman cepat, packing aman, barang mulus, bintang lima pokoknya.", "positif"], ["2026-12-17", "Biasa saja, pengiriman sesuai estimasi, barang datang dalam kondisi baik, cukup untuk sekarang.", "netral"], ["2026-12-17", "Biasa saja, tidak ada yang spesial, tapi juga tidak mengecewakan, biasa saja menurut saya.", "netral"], ["2026-12-17", "Cukup, pengiriman sesuai estimasi, barang datang dalam kondisi baik, sesuai ekspektasi awal.", "netral"], ["2026-12-17", "Cukup, rasanya biasa, tidak istimewa tapi tidak buruk, biasa saja menurut saya.", "netral"], ["2026-12-17", "Jelek sekali, rasanya hambar dan tidak segar, jangan beli di sini.", "negatif"], ["2026-12-17", "Kecewa banget, fiturnya banyak bug dan sering crash, jangan beli di sini.", "negatif"], ["2026-12-17", "Keren, barangnya bagus, rapi, dan sesuai deskripsi, pasti bakal order lagi!.", "positif"], ["2026-12-17", "Keren, kinerjanya stabil, nggak pernah error, bintang lima pokoknya.", "positif"], ["2026-12-17", "Keren, kinerjanya stabil, nggak pernah error, puas dengan hasilnya.", "positif"], ["2026-12-17", "Keren, sudah langganan dan selalu konsisten bagus, pasti bakal order lagi!.", "positif"], ["2026-12-17", "Luar biasa, pelayanannya ramah dan sangat membantu, patut dicoba.", "positif"], ["2026-12-17", "Luar biasa, rasanya enak dan porsinya banyak, puas dengan hasilnya.", "positif"], ["2026-12-17", "Luar biasa, respon admin cepat dan solutif, nggak kecewa sama sekali.", "positif"], ["2026-12-17", "Lumayan, tampilannya sederhana dan mudah dipahami, cukup untuk sekarang.", "netral"], ["2026-12-17", "Netral saja, pelayanan cukup ramah, prosesnya normal, biasa saja menurut saya.", "netral"], ["2026-12-17", "Netral saja, tidak ada yang spesial, tapi juga tidak mengecewakan, mungkin akan coba lagi lain waktu.", "netral"], ["2026-12-17", "Nggak nyesel beli, barangnya bagus, rapi, dan sesuai deskripsi, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-12-17", "Nggak nyesel beli, rasanya enak dan porsinya banyak, nggak kecewa sama sekali.", "positif"], ["2026-12-17", "Nyesel beli, packing asal-asalan sampai barang penyok, tidak akan order lagi.", "negatif"], ["2026-12-17", "Oke lah, tampilannya sederhana dan mudah dipahami, cukup untuk sekarang.", "netral"], ["2026-12-17", "Parah, barangnya rusak dan tidak sesuai foto, tolong tanggung jawabnya.", "negatif"], ["2026-12-17", "Parah, harganya mahal tapi kualitasnya buruk, tidak akan order lagi.", "negatif"], ["2026-12-17", "Pengalaman buruk, sudah komplain berkali-kali tidak ada solusi, mohon segera diperbaiki.", "negatif"], ["2026-12-17", "Pengalaman yang menyenangkan, harganya terjangkau tapi kualitasnya premium, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-12-17", "Pengalaman yang menyenangkan, kinerjanya stabil, nggak pernah error, bintang lima pokoknya.", "positif"], ["2026-12-17", "Pengalaman yang menyenangkan, respon admin cepat dan solutif, pasti bakal order lagi!.", "positif"], ["2026-12-17", "Puas banget, barangnya bagus, rapi, dan sesuai deskripsi, puas dengan hasilnya.", "positif"], ["2026-12-17", "Puas banget, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.", "positif"], ["2026-12-17", "Puas banget, harganya terjangkau tapi kualitasnya premium, pasti bakal order lagi!.", "positif"], ["2026-12-17", "Puas banget, respon admin cepat dan solutif, patut dicoba.", "positif"], ["2026-12-17", "Recommended banget, barangnya bagus, rapi, dan sesuai deskripsi, patut dicoba.", "positif"], ["2026-12-17", "Recommended banget, barangnya bagus, rapi, dan sesuai deskripsi, puas dengan hasilnya.", "positif"], ["2026-12-17", "Recommended banget, pelayanannya ramah dan sangat membantu, terima kasih banyak ya.", "positif"], ["2026-12-17", "Recommended banget, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.", "positif"], ["2026-12-17", "Recommended banget, sudah langganan dan selalu konsisten bagus, patut dicoba.", "positif"], ["2026-12-17", "Recommended banget, sudah langganan dan selalu konsisten bagus, puas dengan hasilnya.", "positif"], ["2026-12-17", "Sangat mengecewakan, harganya mahal tapi kualitasnya buruk, tolong tanggung jawabnya.", "negatif"], ["2026-12-17", "Sangat mengecewakan, pesanan salah kirim dan proses refund ribet, tidak akan order lagi.", "negatif"], ["2026-12-17", "Senang sekali, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.", "positif"], ["2026-12-17", "Standar, barang berfungsi sebagaimana mestinya, cukup untuk sekarang.", "netral"], ["2026-12-17", "Standar, kualitasnya standar sesuai harga yang dibayar, biasa saja menurut saya.", "netral"], ["2026-12-17", "Standar, tidak ada yang spesial, tapi juga tidak mengecewakan, tidak ada keluhan berarti.", "netral"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=v=>(v*100).toFixed(1).replace(".",",")+"%";
+let dataset=[],results=[],bestModel=null,predictions=[];
+const STAGES=[["dataset","Dataset"],["preprocess","Pre-processing"],["tfidf","TF-IDF"],["balancing","Balancing"],["algo","Algoritma & Pengujian"],["compare","Perbandingan"],["viz","Visualisasi"],["predict","Uji Teks"]];
+$("nav").innerHTML=STAGES.map((s,i)=>`<button data-stage="${s[0]}"><span class="no">${i+1}</span>${s[1]}</button>`).join("");
+function showStage(id){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.dataset.panel===id));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.stage===id));
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>showStage(b.dataset.stage));
+showStage("dataset");
+function dist(rows){const d={negatif:0,netral:0,positif:0};rows.forEach(r=>{if(d[r.label]!==undefined)d[r.label]++});return d}
+function setDataset(rows,source){
+  if(rows.length>5000){$("dsStatus").textContent=`Dataset ${rows.length} baris melebihi batas 5.000 baris; hanya 5.000 pertama dimuat.`;rows=rows.slice(0,5000)}
+  dataset=rows.filter(r=>r.text&&String(r.text).trim()).map(r=>({
+    text:String(r.text).trim(),
+    label:LABELS.includes(String(r.label||"").toLowerCase())?String(r.label).toLowerCase():lexiconLabel(r.text),
+    autoLabel:!LABELS.includes(String(r.label||"").toLowerCase()),
+    date:r.date?String(r.date).slice(0,10):""
+  }));
+  results=[];bestModel=null;predictions=[];
+  $("dsStatus").textContent=`${source}: ${dataset.length} baris dimuat.`;
+  renderDataset();renderPreprocess();renderBalancing();renderViz();
+  $("algoOut").innerHTML="";$("compareOut").innerHTML='<p class="mut">Jalankan eksperimen di tahap 5 dulu.</p>';
+  $("exportCompare").disabled=true;
+}
+function renderDataset(){
+  const d=dist(dataset);
+  $("dsSummary").innerHTML=dataset.length?`<div class="kpis" style="margin:14px 0">
+    <div class="kpi"><small>Total baris</small><div>${dataset.length}</div></div>
+    <div class="kpi"><small>Positif</small><div style="color:var(--pos)">${d.positif}</div></div>
+    <div class="kpi"><small>Netral</small><div style="color:var(--neu)">${d.netral}</div></div>
+    <div class="kpi"><small>Negatif</small><div style="color:var(--neg)">${d.negatif}</div></div></div>`:"";
+  $("dsTable").innerHTML=dataset.length?`<table><tr><th>#</th><th>Tanggal</th><th>Teks</th><th>Label (bisa dikoreksi)</th></tr>${
+    dataset.slice(0,300).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.date)}</td><td>${esc(r.text)}</td>
+    <td><select data-label="${i}">${LABELS.map(l=>`<option ${l===r.label?"selected":""}>${l}</option>`).join("")}</select>
+    ${r.autoLabel?'<span class="mut">otomatis</span>':""}</td></tr>`).join("")}</table>
+    ${dataset.length>300?`<p class="mut">Menampilkan 300 dari ${dataset.length} baris.</p>`:""}`:"";
+  document.querySelectorAll("[data-label]").forEach(s=>s.onchange=()=>{
+    dataset[+s.dataset.label].label=s.value;dataset[+s.dataset.label].autoLabel=false;
+    renderDataset();renderBalancing();renderViz();});
+}
+function parseDelimited(text,delim){
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;
+    else if(c===delim){row.push(cell);cell=""}
+    else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell=""}
+    else if(c!=="\r")cell+=c;
+  }
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.some(c=>String(c).trim()));
+}
+function rowsFromTable(table){
+  if(!table.length)return [];
+  const head=table[0].map(h=>String(h).toLowerCase().trim());
+  const find=words=>head.findIndex(h=>words.some(w=>h.includes(w)));
+  let ti=find(["teks","text","komentar","ulasan","review","tweet","isi","content","kalimat"]);
+  let li=find(["label","sentimen","sentiment","kelas","class"]);
+  let di=find(["tanggal","date","waktu","time","tgl"]);
+  const hasHeader=ti>=0||li>=0||di>=0;
+  if(ti<0)ti=table[0].length>1?1:0;
+  const body=hasHeader?table.slice(1):table;
+  return body.map(r=>({text:r[ti],label:li>=0?r[li]:"",date:di>=0?r[di]:""}));
+}
+async function loadFile(file){
+  const name=file.name.toLowerCase();
+  try{
+    if(name.endsWith(".xlsx")||name.endsWith(".xls")){
+      if(typeof XLSX==="undefined")throw new Error("Pustaka SheetJS belum termuat; simpan file sebagai CSV dulu.");
+      const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const table=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
+      setDataset(rowsFromTable(table),file.name+" (sheet "+wb.SheetNames[0]+")");
+    }else if(name.endsWith(".json")){
+      const data=JSON.parse(await file.text());
+      const arr=Array.isArray(data)?data:(data.data||[]);
+      setDataset(arr.map(o=>typeof o==="string"?{text:o}:
+        {text:o.teks||o.text||o.komentar||o.ulasan||"",label:o.label||o.sentimen||"",date:o.tanggal||o.date||""}),file.name);
+    }else if(name.endsWith(".txt")){
+      setDataset((await file.text()).split(/\r?\n/).filter(Boolean).map(t=>({text:t})),file.name);
+    }else{
+      const text=await file.text();
+      const delim=name.endsWith(".tsv")?"\t":(text.split("\n")[0].includes(";")&&!text.split("\n")[0].includes(",")?";":",");
+      setDataset(rowsFromTable(parseDelimited(text,delim)),file.name);
+    }
+  }catch(e){$("dsStatus").textContent="Gagal membaca file: "+e.message}
+}
+$("drop").onclick=()=>$("file").click();
+$("file").onchange=e=>e.target.files[0]&&loadFile(e.target.files[0]);
+["dragover","drop"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();
+  if(ev==="drop"&&e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])}));
+$("sampleBtn").onclick=()=>setDataset(SAMPLE.map(r=>({date:r[0],text:r[1],label:r[2]})),"Dataset contoh");
+$("pasteBtn").onclick=()=>{
+  const rows=$("paste").value.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+    const p=l.split("|").map(s=>s.trim());
+    return {text:p[0],label:p[1]||"",date:p[2]||""};
+  });
+  if(rows.length)setDataset(rows,"Teks tempelan");
+};
+function renderPreprocess(){
+  $("ppSelect").innerHTML=dataset.slice(0,300).map((r,i)=>`<option value="${i}">${i+1}. ${esc(r.text.slice(0,60))}</option>`).join("");
+  const show=()=>{
+    if(!dataset.length)return;
+    const r=dataset[+$("ppSelect").value||0],s=preprocessSteps(r.text);
+    const step=(t,v)=>`<div class="step"><b>${t}</b><br><code>${esc(Array.isArray(v)?v.join(" "):v)||"(kosong)"}</code></div>`;
+    $("ppSteps").innerHTML=step("Teks asli",s.original)+step("Case folding",s.folded)+step("Cleaning",s.cleaned)
+      +step("Tokenizing",s.tokens)+step("Normalisasi slang",s.normalized)+step("Stopword removal",s.noStop)
+      +step("Stemming",s.stemmed)+`<p>Label: <span class="badge b-${r.label}">${r.label}</span></p>`;
+  };
+  $("ppSelect").onchange=show;show();
+  if(dataset.length){
+    const docs=dataset.map(r=>tokenize(r.text));
+    const vocab=new Set(docs.flat());
+    const avg=docs.reduce((s,d)=>s+d.length,0)/docs.length;
+    $("ppStats").innerHTML=`<div class="kpis" style="margin-top:14px">
+      <div class="kpi"><small>Kosakata unik</small><div>${vocab.size}</div></div>
+      <div class="kpi"><small>Rata-rata token</small><div>${avg.toFixed(1).replace(".",",")}</div></div>
+      <div class="kpi"><small>Dokumen kosong</small><div>${docs.filter(d=>!d.length).length}</div></div></div>`;
+  }
+}
+function tfidfOpts(){return {maxN:+$("ngram").value,maxFeat:+$("maxFeat").value||800,minDf:+$("minDf").value||2}}
+$("tfidfBtn").onclick=()=>{
+  if(!dataset.length){$("tfidfOut").innerHTML='<p class="mut">Muat dataset dulu.</p>';return}
+  const docs=dataset.map(r=>tokenize(r.text)),o=tfidfOpts();
+  const tf=new Tfidf(o.maxN,o.maxFeat,o.minDf).fit(docs);
+  const X=tf.transform(docs);
+  const sums=tf.terms.map((t,i)=>[t,X.reduce((s,r)=>s+r[i],0)]).sort((a,b)=>b[1]-a[1]).slice(0,20);
+  const sample=X.slice(0,6).map((r,i)=>`<tr><td>${i+1}</td>${tf.terms.slice(0,8).map((_,j)=>`<td>${r[j].toFixed(3)}</td>`).join("")}</tr>`).join("");
+  $("tfidfOut").innerHTML=`<div class="kpis">
+    <div class="kpi"><small>Fitur TF-IDF</small><div>${tf.terms.length}</div></div>
+    <div class="kpi"><small>Dokumen</small><div>${docs.length}</div></div></div>
+    <h3>Term teratas (total bobot)</h3>
+    <table><tr><th>Term</th><th>Total bobot</th></tr>${sums.map(s=>`<tr><td>${esc(s[0])}</td><td>${s[1].toFixed(2)}</td></tr>`).join("")}</table>
+    <h3>Cuplikan matriks (6 dokumen × 8 fitur pertama)</h3>
+    <div class="scroll"><table><tr><th>Dok</th>${tf.terms.slice(0,8).map(t=>`<th>${esc(t)}</th>`).join("")}</tr>${sample}</table></div>`;
+};
+function barChart(id,data,colors){
+  const c=$(id);if(!c)return;const x=c.getContext("2d");
+  c.width=c.clientWidth*2||640;c.height=500;x.clearRect(0,0,c.width,c.height);
+  const max=Math.max(...data.map(d=>d[1]),1);
+  data.forEach((d,i)=>{const y=24+i*((c.height-40)/Math.max(data.length,1)),h=Math.min(44,(c.height-60)/data.length);
+    x.fillStyle="#123";x.font="24px system-ui";x.fillText(String(d[0]).slice(0,22),8,y+h*0.72);
+    x.fillStyle=colors?colors[i%colors.length]:"#0f766e";
+    const w=(c.width-430)*d[1]/max;x.fillRect(300,y,Math.max(w,3),h*0.8);
+    x.fillStyle="#678";x.fillText(d[2]!==undefined?d[2]:String(d[1]),308+Math.max(w,3),y+h*0.72)});
+}
+function renderBalancing(){
+  if(!dataset.length)return;
+  const d=dist(dataset),target=Math.max(d.negatif,d.netral,d.positif);
+  $("balOut").innerHTML=`<div class="grid">
+    <div><h3>Sebelum balancing</h3><canvas id="balBefore"></canvas></div>
+    <div><h3>Sesudah SMOTE (data latih)</h3><canvas id="balAfter"></canvas></div></div>
+    <p class="sub">Kelas mayoritas ${target} baris. SMOTE menambah contoh sintetis kelas minoritas sampai seimbang pada data latih tiap fold; skenario tanpa SMOTE memakai distribusi asli. Perbandingan keduanya ada di tahap 6.</p>`;
+  const cols=["#dc2626","#d97706","#16a34a"];
+  barChart("balBefore",LABELS.map(l=>[l,d[l]]),cols);
+  barChart("balAfter",LABELS.map(l=>[l,target]),cols);
+}
+function cmTable(cm){
+  return `<table class="cm"><tr><th>Aktual \\ Prediksi</th>${LABELS.map(l=>`<th>${l}</th>`).join("")}</tr>${
+    cm.map((r,i)=>`<tr><th>${LABELS[i]}</th>${r.map((v,j)=>`<td class="${i===j?"diag":""}">${v}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+function metricTable(m){
+  return `<table><tr><th>Kelas</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr>${
+    LABELS.map(l=>{const p=m.perClass[l];return `<tr><td><span class="badge b-${l}">${l}</span></td><td>${pct(p.precision)}</td><td>${pct(p.recall)}</td><td>${pct(p.f1)}</td><td>${p.support}</td></tr>`}).join("")}
+    <tr><td><b>Macro / Akurasi</b></td><td><b>${pct(m.precision)}</b></td><td><b>${pct(m.recall)}</b></td><td><b>${pct(m.f1)}</b></td><td><b>${pct(m.accuracy)}</b></td></tr></table>`;
+}
+$("runBtn").onclick=async()=>{
+  if(dataset.length<15){$("runStatus").textContent="Dataset minimal 15 baris berlabel untuk pengujian.";return}
+  const d=dist(dataset);
+  if(LABELS.some(l=>d[l]<3)){$("runStatus").textContent="Tiap kelas minimal 3 baris agar k-fold dan SMOTE berjalan.";return}
+  $("runBtn").disabled=true;$("runProg").hidden=false;$("runProg").value=0;
+  $("runStatus").textContent="Menjalankan 6 algoritma × 2 skenario…";
+  await new Promise(r=>setTimeout(r,30));
+  const docs=dataset.map(r=>tokenize(r.text)),y=dataset.map(r=>r.label);
+  const k=Math.min(+$("kfold").value,...LABELS.map(l=>d[l]));
+  results=runExperiment(docs,y,{k,...tfidfOpts()});
+  $("runProg").value=12;$("runBtn").disabled=false;
+  const sorted=[...results].sort((a,b)=>b.cv.f1-a.cv.f1);
+  bestModel=sorted[0];
+  $("runStatus").textContent=`Selesai. Model terbaik: ${bestModel.algorithm} (${bestModel.scenario}), F1-macro ${pct(bestModel.cv.f1)}.`;
+  $("algoOut").innerHTML=`<h3>Detail model terbaik — ${esc(bestModel.algorithm)} (${esc(bestModel.scenario)})</h3>
+    <div class="grid"><div><h3>Confusion matrix (cross validation)</h3>${cmTable(bestModel.cv.confusion)}</div>
+    <div><h3>Metrik per kelas</h3>${metricTable(bestModel.cv)}</div></div>
+    <h3>Metrik per fold</h3>
+    <table><tr><th>Fold</th><th>Akurasi</th><th>Precision</th><th>Recall</th><th>F1-macro</th></tr>
+    ${bestModel.folds.map((f,i)=>`<tr><td>${i+1}</td><td>${pct(f.accuracy)}</td><td>${pct(f.precision)}</td><td>${pct(f.recall)}</td><td>${pct(f.f1)}</td></tr>`).join("")}</table>
+    <h3>Holdout 80/20 model terbaik</h3>${metricTable(bestModel.holdout)}
+    <div style="max-width:520px;margin-top:10px">${cmTable(bestModel.holdout.confusion)}</div>`;
+  renderCompare();
+};
+function renderCompare(){
+  const sorted=[...results].sort((a,b)=>b.cv.f1-a.cv.f1);
+  $("compareOut").innerHTML=`<div class="scroll"><table>
+    <tr><th>Skenario</th><th>Algoritma</th><th>Akurasi CV</th><th>Precision</th><th>Recall</th><th>F1-macro</th><th>F1 Holdout</th></tr>
+    ${sorted.map((r,i)=>`<tr class="${i===0?"best":""}"><td>${r.scenario}</td><td>${r.algorithm}${i===0?" ★ terbaik":""}</td>
+      <td>${pct(r.cv.accuracy)}</td><td>${pct(r.cv.precision)}</td><td>${pct(r.cv.recall)}</td>
+      <td>${pct(r.cv.f1)}</td><td>${pct(r.holdout.f1)}</td></tr>`).join("")}</table></div>
+    <h3>F1-macro per model</h3><canvas id="f1Chart" style="height:380px"></canvas>`;
+  barChart("f1Chart",sorted.map(r=>[r.algorithm+" · "+r.scenario,Math.round(r.cv.f1*1000),pct(r.cv.f1)]));
+  $("exportCompare").disabled=false;
+}
+function downloadCsv(name,rows){
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download=name;a.click();
+  URL.revokeObjectURL(a.href);
+}
+$("exportCompare").onclick=()=>downloadCsv("perbandingan-model.csv",
+  [["Skenario","Algoritma","Akurasi CV","Precision Macro","Recall Macro","F1 Macro","F1 Holdout"],
+   ...results.map(r=>[r.scenario,r.algorithm,r.cv.accuracy.toFixed(4),r.cv.precision.toFixed(4),
+     r.cv.recall.toFixed(4),r.cv.f1.toFixed(4),r.holdout.f1.toFixed(4)])]);
+function donut(id,d){
+  const c=$(id);if(!c)return;const x=c.getContext("2d");
+  c.width=520;c.height=500;const total=LABELS.reduce((s,l)=>s+d[l],0)||1;
+  const cols={negatif:"#dc2626",netral:"#d97706",positif:"#16a34a"};
+  let a=-Math.PI/2;
+  for(const l of LABELS){const sweep=d[l]/total*Math.PI*2;
+    x.beginPath();x.moveTo(260,240);x.arc(260,240,190,a,a+sweep);x.closePath();
+    x.fillStyle=cols[l];x.fill();a+=sweep}
+  x.beginPath();x.arc(260,240,105,0,7);x.fillStyle="#fff";x.fill();
+  x.fillStyle="#123";x.font="bold 34px system-ui";x.textAlign="center";x.fillText(total,260,240);
+  x.font="22px system-ui";x.fillStyle="#678";x.fillText("baris",260,272);x.textAlign="left";
+}
+function renderViz(){
+  if(!dataset.length)return;
+  const d=dist(dataset);
+  const words={negatif:new Map(),netral:new Map(),positif:new Map()};
+  dataset.forEach(r=>tokenize(r.text).forEach(w=>words[r.label].set(w,(words[r.label].get(w)||0)+1)));
+  const top=l=>[...words[l].entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const all=new Map();LABELS.forEach(l=>words[l].forEach((v,k)=>all.set(k,(all.get(k)||0)+v)));
+  const cloud=[...all.entries()].sort((a,b)=>b[1]-a[1]).slice(0,45);
+  const maxCloud=cloud.length?cloud[0][1]:1;
+  const months={};
+  dataset.forEach(r=>{if(/^\d{4}-\d{2}/.test(r.date)){const m=r.date.slice(0,7);
+    months[m]=months[m]||{negatif:0,netral:0,positif:0};months[m][r.label]++}});
+  const monthKeys=Object.keys(months).sort();
+  $("vizOut").innerHTML=`<div class="grid">
+    <div><h3>Distribusi sentimen</h3><canvas id="donut"></canvas>
+      <p class="mut">${LABELS.map(l=>`<span class="badge b-${l}">${l}</span> ${d[l]} (${pct(d[l]/dataset.length)})`).join(" &nbsp; ")}</p></div>
+    <div><h3>Awan kata</h3><div class="cloud">${cloud.map(([w,c])=>
+      `<span style="font-size:${13+Math.round(22*c/maxCloud)}px" title="${esc(w)}: ${c}">${esc(w)}</span>`).join("")}</div></div></div>
+    <div class="grid">${LABELS.map(l=>`<div><h3>Kata terbanyak — ${l}</h3><canvas id="words-${l}"></canvas></div>`).join("")}</div>
+    ${monthKeys.length?`<h3>Tren sentimen per bulan</h3><div class="scroll"><table>
+      <tr><th>Bulan</th>${LABELS.map(l=>`<th>${l}</th>`).join("")}<th>Total</th></tr>
+      ${monthKeys.map(m=>`<tr><td>${m}</td>${LABELS.map(l=>`<td>${months[m][l]}</td>`).join("")}
+        <td>${LABELS.reduce((s,l)=>s+months[m][l],0)}</td></tr>`).join("")}</table></div>
+      <canvas id="trend"></canvas>`:'<p class="mut">Tidak ada kolom tanggal, grafik tren dilewati.</p>'}`;
+  donut("donut",d);
+  const cols={negatif:"#dc2626",netral:"#d97706",positif:"#16a34a"};
+  LABELS.forEach(l=>barChart("words-"+l,top(l),[cols[l]]));
+  if(monthKeys.length){
+    const c=$("trend"),x=c.getContext("2d");c.width=c.clientWidth*2||900;c.height=500;
+    const max=Math.max(...monthKeys.flatMap(m=>LABELS.map(l=>months[m][l])),1);
+    const px=i=>90+i*(c.width-160)/Math.max(monthKeys.length-1,1),py=v=>c.height-70-(c.height-140)*v/max;
+    x.font="22px system-ui";
+    monthKeys.forEach((m,i)=>{x.fillStyle="#123";x.fillText(m,px(i)-42,c.height-28)});
+    for(const l of LABELS){x.strokeStyle=cols[l];x.lineWidth=4;x.beginPath();
+      monthKeys.forEach((m,i)=>i?x.lineTo(px(i),py(months[m][l])):x.moveTo(px(i),py(months[m][l])));x.stroke();
+      monthKeys.forEach((m,i)=>{x.fillStyle=cols[l];x.beginPath();x.arc(px(i),py(months[m][l]),7,0,7);x.fill()})}
+  }
+}
+$("predBtn").onclick=()=>{
+  const lines=$("newText").value.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length){$("predStatus").textContent="Tulis teksnya dulu.";return}
+  if(!dataset.length){$("predStatus").textContent="Muat dataset dulu agar model bisa dilatih.";return}
+  const docs=dataset.map(r=>tokenize(r.text)),y=dataset.map(r=>r.label),o=tfidfOpts();
+  const tf=new Tfidf(o.maxN,o.maxFeat,o.minDf).fit(docs);
+  let X=tf.transform(docs),yy=y;
+  const algoName=bestModel?bestModel.algorithm:"Naive Bayes";
+  const useSmote=bestModel?bestModel.scenario==="SMOTE":false;
+  if(useSmote){const s=smote(X,yy);X=s.X;yy=s.y}
+  const make=ALGORITHMS.find(a=>a[0]===algoName)[1];
+  const model=make().fit(X,yy);
+  predictions=lines.map(t=>{
+    const v=tf.transformOne(tokenize(t));
+    const label=model.predictOne(v);
+    let conf="";
+    if(model.predictProba)conf=pct(Math.max(...model.predictProba(v)));
+    return {text:t,label,conf};
+  });
+  $("predStatus").textContent=`Model: ${algoName} (${useSmote?"SMOTE":"tanpa SMOTE"}), dilatih pada ${dataset.length} baris.`;
+  $("predOut").innerHTML=`<table><tr><th>Teks</th><th>Prediksi</th><th>Keyakinan</th></tr>${
+    predictions.map(p=>`<tr><td>${esc(p.text)}</td><td><span class="badge b-${p.label}">${p.label}</span></td><td>${p.conf||"—"}</td></tr>`).join("")}</table>`;
+  $("exportPred").disabled=false;
+};
+$("exportPred").onclick=()=>downloadCsv("prediksi-sentimen.csv",
+  [["Teks","Prediksi","Keyakinan"],...predictions.map(p=>[p.text,p.label,p.conf])]);
+
+</script>
+</body>
+</html>
