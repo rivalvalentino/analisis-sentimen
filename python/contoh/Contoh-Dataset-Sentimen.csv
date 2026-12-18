@@ -1,0 +1,301 @@
+tanggal,teks,label
+2026-10-02,"Kecewa banget, aplikasinya sering error dan lemot, tidak akan order lagi.",negatif
+2026-10-02,"Nggak nyesel beli, respon admin cepat dan solutif, terima kasih banyak ya.",positif
+2026-10-03,"Kapok, pengiriman lambat banget, sudah seminggu belum sampai, tidak akan order lagi.",negatif
+2026-10-03,"Netral saja, rasanya biasa, tidak istimewa tapi tidak buruk, cukup untuk sekarang.",netral
+2026-10-03,"Oke lah, tampilannya sederhana dan mudah dipahami, mungkin akan coba lagi lain waktu.",netral
+2026-10-03,"Puas banget, pelayanannya ramah dan sangat membantu, pasti bakal order lagi!.",positif
+2026-10-03,"Standar, pelayanan cukup ramah, prosesnya normal, cukup untuk sekarang.",netral
+2026-10-04,"Nggak nyesel beli, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.",positif
+2026-10-04,"Senang sekali, prosesnya cepat dan hasilnya memuaskan, nggak kecewa sama sekali.",positif
+2026-10-04,"Senang sekali, respon admin cepat dan solutif, sukses terus untuk tokonya.",positif
+2026-10-05,"Nyesel beli, sudah komplain berkali-kali tidak ada solusi, jangan beli di sini.",negatif
+2026-10-05,"Pengalaman yang menyenangkan, respon admin cepat dan solutif, terima kasih banyak ya.",positif
+2026-10-06,"Keren, fiturnya lengkap dan gampang dipakai, bakal rekomendasikan ke teman-teman.",positif
+2026-10-06,"Lumayan, rasanya biasa, tidak istimewa tapi tidak buruk, mungkin akan coba lagi lain waktu.",netral
+2026-10-06,"Mantap, sudah langganan dan selalu konsisten bagus, patut dicoba.",positif
+2026-10-06,"Standar, pengiriman sesuai estimasi, barang datang dalam kondisi baik, sesuai ekspektasi awal.",netral
+2026-10-07,"Netral saja, pengiriman sesuai estimasi, barang datang dalam kondisi baik, tidak ada keluhan berarti.",netral
+2026-10-07,"Nggak nyesel beli, pengiriman cepat, packing aman, barang mulus, sukses terus untuk tokonya.",positif
+2026-10-07,"Puas banget, prosesnya cepat dan hasilnya memuaskan, pasti bakal order lagi!.",positif
+2026-10-07,"Recommended banget, kinerjanya stabil, nggak pernah error, patut dicoba.",positif
+2026-10-07,"Recommended banget, pengiriman cepat, packing aman, barang mulus, patut dicoba.",positif
+2026-10-08,"Cukup, pengiriman sesuai estimasi, barang datang dalam kondisi baik, mungkin akan coba lagi lain waktu.",netral
+2026-10-08,"Keren, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.",positif
+2026-10-08,"Lumayan, harga segini memang pasaran, biasa saja menurut saya.",netral
+2026-10-09,"Jelek sekali, harganya mahal tapi kualitasnya buruk, tidak akan order lagi.",negatif
+2026-10-09,"Keren, barangnya bagus, rapi, dan sesuai deskripsi, nggak kecewa sama sekali.",positif
+2026-10-09,"Netral saja, barang berfungsi sebagaimana mestinya, sesuai ekspektasi awal.",netral
+2026-10-10,"Biasa saja, barang berfungsi sebagaimana mestinya, mungkin akan coba lagi lain waktu.",netral
+2026-10-10,"Mantap, barangnya bagus, rapi, dan sesuai deskripsi, terima kasih banyak ya.",positif
+2026-10-10,"Oke lah, barang berfungsi sebagaimana mestinya, biasa saja menurut saya.",netral
+2026-10-11,"Jelek sekali, pengiriman lambat banget, sudah seminggu belum sampai, sangat tidak recommended.",negatif
+2026-10-11,"Pengalaman yang menyenangkan, pelayanannya ramah dan sangat membantu, bintang lima pokoknya.",positif
+2026-10-11,"Recommended banget, rasanya enak dan porsinya banyak, terima kasih banyak ya.",positif
+2026-10-12,"Keren, kinerjanya stabil, nggak pernah error, pasti bakal order lagi!.",positif
+2026-10-12,"Lumayan, fiturnya cukup untuk kebutuhan sehari-hari, sesuai ekspektasi awal.",netral
+2026-10-12,"Mantap, pengiriman cepat, packing aman, barang mulus, nggak kecewa sama sekali.",positif
+2026-10-12,"Senang sekali, pengiriman cepat, packing aman, barang mulus, sukses terus untuk tokonya.",positif
+2026-10-12,"Standar, tampilannya sederhana dan mudah dipahami, biasa saja menurut saya.",netral
+2026-10-13,"Kecewa banget, sudah komplain berkali-kali tidak ada solusi, jangan beli di sini.",negatif
+2026-10-13,"Keren, rasanya enak dan porsinya banyak, patut dicoba.",positif
+2026-10-13,"Parah, harganya mahal tapi kualitasnya buruk, sangat tidak recommended.",negatif
+2026-10-13,"Senang sekali, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.",positif
+2026-10-14,"Cukup, pengalaman belanja seperti umumnya, cukup untuk sekarang.",netral
+2026-10-14,"Luar biasa, pelayanannya ramah dan sangat membantu, pasti bakal order lagi!.",positif
+2026-10-15,"Nggak nyesel beli, fiturnya lengkap dan gampang dipakai, nggak kecewa sama sekali.",positif
+2026-10-15,"Recommended banget, respon admin cepat dan solutif, patut dicoba.",positif
+2026-10-16,"Nggak nyesel beli, pelayanannya ramah dan sangat membantu, patut dicoba.",positif
+2026-10-16,"Nyesel beli, fiturnya banyak bug dan sering crash, mohon segera diperbaiki.",negatif
+2026-10-16,"Oke lah, fiturnya cukup untuk kebutuhan sehari-hari, sesuai ekspektasi awal.",netral
+2026-10-16,"Oke lah, tidak ada yang spesial, tapi juga tidak mengecewakan, cukup untuk sekarang.",netral
+2026-10-16,"Parah, fiturnya banyak bug dan sering crash, mohon segera diperbaiki.",negatif
+2026-10-17,"Jelek sekali, pengiriman lambat banget, sudah seminggu belum sampai, tolong tanggung jawabnya.",negatif
+2026-10-17,"Oke lah, tampilannya sederhana dan mudah dipahami, sesuai ekspektasi awal.",netral
+2026-10-17,"Puas banget, barangnya bagus, rapi, dan sesuai deskripsi, bakal rekomendasikan ke teman-teman.",positif
+2026-10-18,"Keren, pelayanannya ramah dan sangat membantu, terima kasih banyak ya.",positif
+2026-10-18,"Pengalaman yang menyenangkan, fiturnya lengkap dan gampang dipakai, patut dicoba.",positif
+2026-10-18,"Recommended banget, prosesnya cepat dan hasilnya memuaskan, sukses terus untuk tokonya.",positif
+2026-10-19,"Cukup, barang berfungsi sebagaimana mestinya, biasa saja menurut saya.",netral
+2026-10-19,"Keren, prosesnya cepat dan hasilnya memuaskan, nggak kecewa sama sekali.",positif
+2026-10-19,"Mantap, rasanya enak dan porsinya banyak, puas dengan hasilnya.",positif
+2026-10-19,"Netral saja, rasanya biasa, tidak istimewa tapi tidak buruk, tidak ada keluhan berarti.",netral
+2026-10-19,"Puas banget, harganya terjangkau tapi kualitasnya premium, nggak kecewa sama sekali.",positif
+2026-10-19,"Puas banget, pelayanannya ramah dan sangat membantu, nggak kecewa sama sekali.",positif
+2026-10-19,"Recommended banget, barangnya bagus, rapi, dan sesuai deskripsi, terima kasih banyak ya.",positif
+2026-10-20,"Cukup, tidak ada yang spesial, tapi juga tidak mengecewakan, mungkin akan coba lagi lain waktu.",netral
+2026-10-20,"Standar, pengalaman belanja seperti umumnya, tidak ada keluhan berarti.",netral
+2026-10-21,"Cukup, rasanya biasa, tidak istimewa tapi tidak buruk, sesuai ekspektasi awal.",netral
+2026-10-21,"Netral saja, tidak ada yang spesial, tapi juga tidak mengecewakan, biasa saja menurut saya.",netral
+2026-10-22,"Lumayan, kualitasnya standar sesuai harga yang dibayar, tidak ada keluhan berarti.",netral
+2026-10-22,"Lumayan, tampilannya sederhana dan mudah dipahami, mungkin akan coba lagi lain waktu.",netral
+2026-10-23,"Biasa saja, harga segini memang pasaran, mungkin akan coba lagi lain waktu.",netral
+2026-10-23,"Luar biasa, sudah langganan dan selalu konsisten bagus, patut dicoba.",positif
+2026-10-23,"Netral saja, kualitasnya standar sesuai harga yang dibayar, sesuai ekspektasi awal.",netral
+2026-10-23,"Puas banget, rasanya enak dan porsinya banyak, bintang lima pokoknya.",positif
+2026-10-23,"Puas banget, rasanya enak dan porsinya banyak, terima kasih banyak ya.",positif
+2026-10-23,"Sangat mengecewakan, packing asal-asalan sampai barang penyok, mohon segera diperbaiki.",negatif
+2026-10-23,"Senang sekali, prosesnya cepat dan hasilnya memuaskan, terima kasih banyak ya.",positif
+2026-10-24,"Nggak nyesel beli, respon admin cepat dan solutif, nggak kecewa sama sekali.",positif
+2026-10-25,"Luar biasa, pengiriman cepat, packing aman, barang mulus, bakal rekomendasikan ke teman-teman.",positif
+2026-10-25,"Pengalaman buruk, admin slow respon dan tidak membantu sama sekali, jangan beli di sini.",negatif
+2026-10-25,"Senang sekali, respon admin cepat dan solutif, pasti bakal order lagi!.",positif
+2026-10-26,"Nyesel beli, admin slow respon dan tidak membantu sama sekali, bintang satu dulu.",negatif
+2026-10-26,"Recommended banget, fiturnya lengkap dan gampang dipakai, nggak kecewa sama sekali.",positif
+2026-10-26,"Recommended banget, rasanya enak dan porsinya banyak, patut dicoba.",positif
+2026-10-27,"Kecewa banget, harganya mahal tapi kualitasnya buruk, tidak akan order lagi.",negatif
+2026-10-27,"Luar biasa, rasanya enak dan porsinya banyak, bintang lima pokoknya.",positif
+2026-10-27,"Oke lah, harga segini memang pasaran, tidak ada keluhan berarti.",netral
+2026-10-27,"Pengalaman yang menyenangkan, barangnya bagus, rapi, dan sesuai deskripsi, sukses terus untuk tokonya.",positif
+2026-10-27,"Sangat mengecewakan, pengiriman lambat banget, sudah seminggu belum sampai, bintang satu dulu.",negatif
+2026-10-27,"Sangat mengecewakan, pengiriman lambat banget, sudah seminggu belum sampai, mohon segera diperbaiki.",negatif
+2026-10-27,"Senang sekali, pengiriman cepat, packing aman, barang mulus, terima kasih banyak ya.",positif
+2026-10-28,"Biasa saja, pelayanan cukup ramah, prosesnya normal, biasa saja menurut saya.",netral
+2026-10-28,"Keren, rasanya enak dan porsinya banyak, puas dengan hasilnya.",positif
+2026-10-28,"Pengalaman yang menyenangkan, sudah langganan dan selalu konsisten bagus, puas dengan hasilnya.",positif
+2026-10-29,"Nggak nyesel beli, rasanya enak dan porsinya banyak, bintang lima pokoknya.",positif
+2026-10-30,"Keren, barangnya bagus, rapi, dan sesuai deskripsi, puas dengan hasilnya.",positif
+2026-10-30,"Puas banget, fiturnya lengkap dan gampang dipakai, bintang lima pokoknya.",positif
+2026-10-31,"Luar biasa, pengiriman cepat, packing aman, barang mulus, terima kasih banyak ya.",positif
+2026-10-31,"Puas banget, respon admin cepat dan solutif, sukses terus untuk tokonya.",positif
+2026-10-31,"Senang sekali, kinerjanya stabil, nggak pernah error, patut dicoba.",positif
+2026-10-31,"Standar, pengalaman belanja seperti umumnya, cukup untuk sekarang.",netral
+2026-11-01,"Netral saja, pengalaman belanja seperti umumnya, sesuai ekspektasi awal.",netral
+2026-11-01,"Parah, pesanan salah kirim dan proses refund ribet, bintang satu dulu.",negatif
+2026-11-01,"Parah, rasanya hambar dan tidak segar, bintang satu dulu.",negatif
+2026-11-01,"Puas banget, harganya terjangkau tapi kualitasnya premium, puas dengan hasilnya.",positif
+2026-11-02,"Luar biasa, fiturnya lengkap dan gampang dipakai, puas dengan hasilnya.",positif
+2026-11-02,"Netral saja, pengiriman sesuai estimasi, barang datang dalam kondisi baik, biasa saja menurut saya.",netral
+2026-11-02,"Nggak nyesel beli, respon admin cepat dan solutif, bintang lima pokoknya.",positif
+2026-11-02,"Senang sekali, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.",positif
+2026-11-03,"Mantap, prosesnya cepat dan hasilnya memuaskan, bintang lima pokoknya.",positif
+2026-11-03,"Puas banget, respon admin cepat dan solutif, bakal rekomendasikan ke teman-teman.",positif
+2026-11-04,"Cukup, tidak ada yang spesial, tapi juga tidak mengecewakan, tidak ada keluhan berarti.",netral
+2026-11-04,"Pengalaman yang menyenangkan, prosesnya cepat dan hasilnya memuaskan, patut dicoba.",positif
+2026-11-05,"Luar biasa, kinerjanya stabil, nggak pernah error, sukses terus untuk tokonya.",positif
+2026-11-05,"Nggak nyesel beli, respon admin cepat dan solutif, bakal rekomendasikan ke teman-teman.",positif
+2026-11-05,"Pengalaman buruk, harganya mahal tapi kualitasnya buruk, tidak akan order lagi.",negatif
+2026-11-05,"Puas banget, harganya terjangkau tapi kualitasnya premium, terima kasih banyak ya.",positif
+2026-11-06,"Cukup, pelayanan cukup ramah, prosesnya normal, biasa saja menurut saya.",netral
+2026-11-06,"Luar biasa, barangnya bagus, rapi, dan sesuai deskripsi, bintang lima pokoknya.",positif
+2026-11-06,"Lumayan, fiturnya cukup untuk kebutuhan sehari-hari, biasa saja menurut saya.",netral
+2026-11-06,"Nyesel beli, rasanya hambar dan tidak segar, mohon segera diperbaiki.",negatif
+2026-11-06,"Puas banget, barangnya bagus, rapi, dan sesuai deskripsi, patut dicoba.",positif
+2026-11-06,"Senang sekali, kinerjanya stabil, nggak pernah error, nggak kecewa sama sekali.",positif
+2026-11-07,"Jelek sekali, harganya mahal tapi kualitasnya buruk, sangat tidak recommended.",negatif
+2026-11-07,"Netral saja, harga segini memang pasaran, tidak ada keluhan berarti.",netral
+2026-11-08,"Kapok, sudah komplain berkali-kali tidak ada solusi, tolong tanggung jawabnya.",negatif
+2026-11-08,"Parah, admin slow respon dan tidak membantu sama sekali, bintang satu dulu.",negatif
+2026-11-09,"Mantap, respon admin cepat dan solutif, nggak kecewa sama sekali.",positif
+2026-11-09,"Oke lah, rasanya biasa, tidak istimewa tapi tidak buruk, tidak ada keluhan berarti.",netral
+2026-11-09,"Pengalaman yang menyenangkan, kinerjanya stabil, nggak pernah error, pasti bakal order lagi!.",positif
+2026-11-09,"Puas banget, harganya terjangkau tapi kualitasnya premium, sukses terus untuk tokonya.",positif
+2026-11-09,"Recommended banget, rasanya enak dan porsinya banyak, sukses terus untuk tokonya.",positif
+2026-11-09,"Senang sekali, kinerjanya stabil, nggak pernah error, bakal rekomendasikan ke teman-teman.",positif
+2026-11-10,"Cukup, harga segini memang pasaran, tidak ada keluhan berarti.",netral
+2026-11-10,"Luar biasa, sudah langganan dan selalu konsisten bagus, pasti bakal order lagi!.",positif
+2026-11-10,"Lumayan, tidak ada yang spesial, tapi juga tidak mengecewakan, biasa saja menurut saya.",netral
+2026-11-10,"Senang sekali, barangnya bagus, rapi, dan sesuai deskripsi, bakal rekomendasikan ke teman-teman.",positif
+2026-11-11,"Biasa saja, tampilannya sederhana dan mudah dipahami, sesuai ekspektasi awal.",netral
+2026-11-11,"Kapok, harganya mahal tapi kualitasnya buruk, tolong tanggung jawabnya.",negatif
+2026-11-11,"Nggak nyesel beli, sudah langganan dan selalu konsisten bagus, puas dengan hasilnya.",positif
+2026-11-11,"Puas banget, pelayanannya ramah dan sangat membantu, bintang lima pokoknya.",positif
+2026-11-12,"Kecewa banget, admin slow respon dan tidak membantu sama sekali, jangan beli di sini.",negatif
+2026-11-12,"Standar, rasanya biasa, tidak istimewa tapi tidak buruk, tidak ada keluhan berarti.",netral
+2026-11-13,"Jelek sekali, harganya mahal tapi kualitasnya buruk, tolong tanggung jawabnya.",negatif
+2026-11-13,"Kecewa banget, sudah komplain berkali-kali tidak ada solusi, bintang satu dulu.",negatif
+2026-11-13,"Lumayan, pengalaman belanja seperti umumnya, sesuai ekspektasi awal.",netral
+2026-11-14,"Luar biasa, barangnya bagus, rapi, dan sesuai deskripsi, nggak kecewa sama sekali.",positif
+2026-11-14,"Puas banget, prosesnya cepat dan hasilnya memuaskan, sukses terus untuk tokonya.",positif
+2026-11-15,"Biasa saja, tidak ada yang spesial, tapi juga tidak mengecewakan, cukup untuk sekarang.",netral
+2026-11-15,"Pengalaman yang menyenangkan, pelayanannya ramah dan sangat membantu, nggak kecewa sama sekali.",positif
+2026-11-16,"Cukup, pengalaman belanja seperti umumnya, biasa saja menurut saya.",netral
+2026-11-16,"Kapok, packing asal-asalan sampai barang penyok, sangat tidak recommended.",negatif
+2026-11-16,"Mantap, sudah langganan dan selalu konsisten bagus, bintang lima pokoknya.",positif
+2026-11-16,"Parah, packing asal-asalan sampai barang penyok, tolong tanggung jawabnya.",negatif
+2026-11-16,"Puas banget, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.",positif
+2026-11-16,"Standar, harga segini memang pasaran, biasa saja menurut saya.",netral
+2026-11-17,"Nyesel beli, pengiriman lambat banget, sudah seminggu belum sampai, mohon segera diperbaiki.",negatif
+2026-11-17,"Pengalaman yang menyenangkan, sudah langganan dan selalu konsisten bagus, pasti bakal order lagi!.",positif
+2026-11-17,"Recommended banget, harganya terjangkau tapi kualitasnya premium, puas dengan hasilnya.",positif
+2026-11-18,"Lumayan, pelayanan cukup ramah, prosesnya normal, mungkin akan coba lagi lain waktu.",netral
+2026-11-18,"Mantap, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.",positif
+2026-11-18,"Nggak nyesel beli, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.",positif
+2026-11-19,"Lumayan, kualitasnya standar sesuai harga yang dibayar, cukup untuk sekarang.",netral
+2026-11-20,"Cukup, pelayanan cukup ramah, prosesnya normal, cukup untuk sekarang.",netral
+2026-11-20,"Lumayan, tidak ada yang spesial, tapi juga tidak mengecewakan, cukup untuk sekarang.",netral
+2026-11-20,"Netral saja, barang berfungsi sebagaimana mestinya, biasa saja menurut saya.",netral
+2026-11-20,"Netral saja, tidak ada yang spesial, tapi juga tidak mengecewakan, tidak ada keluhan berarti.",netral
+2026-11-20,"Nggak nyesel beli, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.",positif
+2026-11-20,"Puas banget, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.",positif
+2026-11-20,"Senang sekali, rasanya enak dan porsinya banyak, pasti bakal order lagi!.",positif
+2026-11-21,"Jelek sekali, pengiriman lambat banget, sudah seminggu belum sampai, tidak akan order lagi.",negatif
+2026-11-21,"Puas banget, prosesnya cepat dan hasilnya memuaskan, bintang lima pokoknya.",positif
+2026-11-22,"Mantap, kinerjanya stabil, nggak pernah error, sukses terus untuk tokonya.",positif
+2026-11-22,"Puas banget, respon admin cepat dan solutif, puas dengan hasilnya.",positif
+2026-11-22,"Puas banget, sudah langganan dan selalu konsisten bagus, puas dengan hasilnya.",positif
+2026-11-23,"Luar biasa, fiturnya lengkap dan gampang dipakai, sukses terus untuk tokonya.",positif
+2026-11-23,"Mantap, kinerjanya stabil, nggak pernah error, bakal rekomendasikan ke teman-teman.",positif
+2026-11-23,"Mantap, kinerjanya stabil, nggak pernah error, puas dengan hasilnya.",positif
+2026-11-23,"Netral saja, fiturnya cukup untuk kebutuhan sehari-hari, cukup untuk sekarang.",netral
+2026-11-23,"Sangat mengecewakan, harganya mahal tapi kualitasnya buruk, mohon segera diperbaiki.",negatif
+2026-11-24,"Biasa saja, fiturnya cukup untuk kebutuhan sehari-hari, cukup untuk sekarang.",netral
+2026-11-24,"Jelek sekali, rasanya hambar dan tidak segar, bintang satu dulu.",negatif
+2026-11-24,"Netral saja, pengalaman belanja seperti umumnya, tidak ada keluhan berarti.",netral
+2026-11-24,"Pengalaman yang menyenangkan, kinerjanya stabil, nggak pernah error, sukses terus untuk tokonya.",positif
+2026-11-25,"Biasa saja, fiturnya cukup untuk kebutuhan sehari-hari, sesuai ekspektasi awal.",netral
+2026-11-25,"Keren, pelayanannya ramah dan sangat membantu, pasti bakal order lagi!.",positif
+2026-11-25,"Nyesel beli, sudah komplain berkali-kali tidak ada solusi, tidak akan order lagi.",negatif
+2026-11-25,"Oke lah, tidak ada yang spesial, tapi juga tidak mengecewakan, mungkin akan coba lagi lain waktu.",netral
+2026-11-26,"Keren, respon admin cepat dan solutif, nggak kecewa sama sekali.",positif
+2026-11-26,"Puas banget, sudah langganan dan selalu konsisten bagus, bakal rekomendasikan ke teman-teman.",positif
+2026-11-27,"Mantap, barangnya bagus, rapi, dan sesuai deskripsi, patut dicoba.",positif
+2026-11-27,"Parah, harganya mahal tapi kualitasnya buruk, jangan beli di sini.",negatif
+2026-11-27,"Puas banget, prosesnya cepat dan hasilnya memuaskan, terima kasih banyak ya.",positif
+2026-11-28,"Netral saja, tampilannya sederhana dan mudah dipahami, mungkin akan coba lagi lain waktu.",netral
+2026-11-28,"Nggak nyesel beli, prosesnya cepat dan hasilnya memuaskan, pasti bakal order lagi!.",positif
+2026-11-28,"Nyesel beli, packing asal-asalan sampai barang penyok, tolong tanggung jawabnya.",negatif
+2026-11-28,"Puas banget, sudah langganan dan selalu konsisten bagus, patut dicoba.",positif
+2026-11-29,"Kapok, pengiriman lambat banget, sudah seminggu belum sampai, tolong tanggung jawabnya.",negatif
+2026-11-29,"Lumayan, fiturnya cukup untuk kebutuhan sehari-hari, cukup untuk sekarang.",netral
+2026-11-29,"Pengalaman yang menyenangkan, harganya terjangkau tapi kualitasnya premium, sukses terus untuk tokonya.",positif
+2026-11-30,"Luar biasa, fiturnya lengkap dan gampang dipakai, bakal rekomendasikan ke teman-teman.",positif
+2026-11-30,"Netral saja, pelayanan cukup ramah, prosesnya normal, sesuai ekspektasi awal.",netral
+2026-12-01,"Jelek sekali, admin slow respon dan tidak membantu sama sekali, jangan beli di sini.",negatif
+2026-12-01,"Nggak nyesel beli, fiturnya lengkap dan gampang dipakai, puas dengan hasilnya.",positif
+2026-12-01,"Senang sekali, harganya terjangkau tapi kualitasnya premium, patut dicoba.",positif
+2026-12-02,"Parah, barangnya rusak dan tidak sesuai foto, jangan beli di sini.",negatif
+2026-12-02,"Parah, rasanya hambar dan tidak segar, mohon segera diperbaiki.",negatif
+2026-12-02,"Sangat mengecewakan, admin slow respon dan tidak membantu sama sekali, tolong tanggung jawabnya.",negatif
+2026-12-02,"Sangat mengecewakan, sudah komplain berkali-kali tidak ada solusi, tidak akan order lagi.",negatif
+2026-12-02,"Senang sekali, respon admin cepat dan solutif, patut dicoba.",positif
+2026-12-03,"Biasa saja, pengiriman sesuai estimasi, barang datang dalam kondisi baik, tidak ada keluhan berarti.",netral
+2026-12-03,"Lumayan, kualitasnya standar sesuai harga yang dibayar, biasa saja menurut saya.",netral
+2026-12-03,"Puas banget, fiturnya lengkap dan gampang dipakai, pasti bakal order lagi!.",positif
+2026-12-03,"Senang sekali, pengiriman cepat, packing aman, barang mulus, bakal rekomendasikan ke teman-teman.",positif
+2026-12-04,"Biasa saja, rasanya biasa, tidak istimewa tapi tidak buruk, cukup untuk sekarang.",netral
+2026-12-05,"Biasa saja, rasanya biasa, tidak istimewa tapi tidak buruk, mungkin akan coba lagi lain waktu.",netral
+2026-12-05,"Cukup, barang berfungsi sebagaimana mestinya, mungkin akan coba lagi lain waktu.",netral
+2026-12-05,"Lumayan, rasanya biasa, tidak istimewa tapi tidak buruk, tidak ada keluhan berarti.",netral
+2026-12-05,"Puas banget, kinerjanya stabil, nggak pernah error, terima kasih banyak ya.",positif
+2026-12-05,"Standar, kualitasnya standar sesuai harga yang dibayar, cukup untuk sekarang.",netral
+2026-12-07,"Biasa saja, rasanya biasa, tidak istimewa tapi tidak buruk, biasa saja menurut saya.",netral
+2026-12-07,"Kapok, barangnya rusak dan tidak sesuai foto, bintang satu dulu.",negatif
+2026-12-07,"Luar biasa, harganya terjangkau tapi kualitasnya premium, patut dicoba.",positif
+2026-12-07,"Pengalaman yang menyenangkan, pengiriman cepat, packing aman, barang mulus, bintang lima pokoknya.",positif
+2026-12-07,"Pengalaman yang menyenangkan, respon admin cepat dan solutif, puas dengan hasilnya.",positif
+2026-12-08,"Jelek sekali, pesanan salah kirim dan proses refund ribet, jangan beli di sini.",negatif
+2026-12-08,"Keren, pengiriman cepat, packing aman, barang mulus, terima kasih banyak ya.",positif
+2026-12-08,"Nggak nyesel beli, prosesnya cepat dan hasilnya memuaskan, terima kasih banyak ya.",positif
+2026-12-08,"Pengalaman buruk, rasanya hambar dan tidak segar, tolong tanggung jawabnya.",negatif
+2026-12-08,"Sangat mengecewakan, barangnya rusak dan tidak sesuai foto, tidak akan order lagi.",negatif
+2026-12-09,"Lumayan, tampilannya sederhana dan mudah dipahami, sesuai ekspektasi awal.",netral
+2026-12-09,"Sangat mengecewakan, rasanya hambar dan tidak segar, tidak akan order lagi.",negatif
+2026-12-10,"Keren, kinerjanya stabil, nggak pernah error, nggak kecewa sama sekali.",positif
+2026-12-10,"Luar biasa, rasanya enak dan porsinya banyak, patut dicoba.",positif
+2026-12-10,"Lumayan, kualitasnya standar sesuai harga yang dibayar, sesuai ekspektasi awal.",netral
+2026-12-10,"Lumayan, tampilannya sederhana dan mudah dipahami, biasa saja menurut saya.",netral
+2026-12-10,"Lumayan, tidak ada yang spesial, tapi juga tidak mengecewakan, mungkin akan coba lagi lain waktu.",netral
+2026-12-10,"Nggak nyesel beli, pengiriman cepat, packing aman, barang mulus, puas dengan hasilnya.",positif
+2026-12-11,"Standar, fiturnya cukup untuk kebutuhan sehari-hari, sesuai ekspektasi awal.",netral
+2026-12-12,"Cukup, tampilannya sederhana dan mudah dipahami, biasa saja menurut saya.",netral
+2026-12-12,"Kapok, rasanya hambar dan tidak segar, tidak akan order lagi.",negatif
+2026-12-12,"Keren, respon admin cepat dan solutif, sukses terus untuk tokonya.",positif
+2026-12-12,"Mantap, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.",positif
+2026-12-12,"Netral saja, rasanya biasa, tidak istimewa tapi tidak buruk, biasa saja menurut saya.",netral
+2026-12-12,"Nggak nyesel beli, fiturnya lengkap dan gampang dipakai, pasti bakal order lagi!.",positif
+2026-12-13,"Oke lah, pengalaman belanja seperti umumnya, sesuai ekspektasi awal.",netral
+2026-12-13,"Parah, barangnya rusak dan tidak sesuai foto, mohon segera diperbaiki.",negatif
+2026-12-14,"Lumayan, barang berfungsi sebagaimana mestinya, mungkin akan coba lagi lain waktu.",netral
+2026-12-14,"Mantap, prosesnya cepat dan hasilnya memuaskan, sukses terus untuk tokonya.",positif
+2026-12-15,"Jelek sekali, pengiriman lambat banget, sudah seminggu belum sampai, jangan beli di sini.",negatif
+2026-12-15,"Luar biasa, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.",positif
+2026-12-15,"Lumayan, harga segini memang pasaran, sesuai ekspektasi awal.",netral
+2026-12-15,"Netral saja, tidak ada yang spesial, tapi juga tidak mengecewakan, cukup untuk sekarang.",netral
+2026-12-15,"Nyesel beli, admin slow respon dan tidak membantu sama sekali, jangan beli di sini.",negatif
+2026-12-15,"Oke lah, pengiriman sesuai estimasi, barang datang dalam kondisi baik, tidak ada keluhan berarti.",netral
+2026-12-15,"Recommended banget, pelayanannya ramah dan sangat membantu, puas dengan hasilnya.",positif
+2026-12-16,"Jelek sekali, admin slow respon dan tidak membantu sama sekali, sangat tidak recommended.",negatif
+2026-12-16,"Senang sekali, pengiriman cepat, packing aman, barang mulus, bintang lima pokoknya.",positif
+2026-12-17,"Biasa saja, pengiriman sesuai estimasi, barang datang dalam kondisi baik, cukup untuk sekarang.",netral
+2026-12-17,"Biasa saja, tidak ada yang spesial, tapi juga tidak mengecewakan, biasa saja menurut saya.",netral
+2026-12-17,"Cukup, pengiriman sesuai estimasi, barang datang dalam kondisi baik, sesuai ekspektasi awal.",netral
+2026-12-17,"Cukup, rasanya biasa, tidak istimewa tapi tidak buruk, biasa saja menurut saya.",netral
+2026-12-17,"Jelek sekali, rasanya hambar dan tidak segar, jangan beli di sini.",negatif
+2026-12-17,"Kecewa banget, fiturnya banyak bug dan sering crash, jangan beli di sini.",negatif
+2026-12-17,"Keren, barangnya bagus, rapi, dan sesuai deskripsi, pasti bakal order lagi!.",positif
+2026-12-17,"Keren, kinerjanya stabil, nggak pernah error, bintang lima pokoknya.",positif
+2026-12-17,"Keren, kinerjanya stabil, nggak pernah error, puas dengan hasilnya.",positif
+2026-12-17,"Keren, sudah langganan dan selalu konsisten bagus, pasti bakal order lagi!.",positif
+2026-12-17,"Luar biasa, pelayanannya ramah dan sangat membantu, patut dicoba.",positif
+2026-12-17,"Luar biasa, rasanya enak dan porsinya banyak, puas dengan hasilnya.",positif
+2026-12-17,"Luar biasa, respon admin cepat dan solutif, nggak kecewa sama sekali.",positif
+2026-12-17,"Lumayan, tampilannya sederhana dan mudah dipahami, cukup untuk sekarang.",netral
+2026-12-17,"Netral saja, pelayanan cukup ramah, prosesnya normal, biasa saja menurut saya.",netral
+2026-12-17,"Netral saja, tidak ada yang spesial, tapi juga tidak mengecewakan, mungkin akan coba lagi lain waktu.",netral
+2026-12-17,"Nggak nyesel beli, barangnya bagus, rapi, dan sesuai deskripsi, bakal rekomendasikan ke teman-teman.",positif
+2026-12-17,"Nggak nyesel beli, rasanya enak dan porsinya banyak, nggak kecewa sama sekali.",positif
+2026-12-17,"Nyesel beli, packing asal-asalan sampai barang penyok, tidak akan order lagi.",negatif
+2026-12-17,"Oke lah, tampilannya sederhana dan mudah dipahami, cukup untuk sekarang.",netral
+2026-12-17,"Parah, barangnya rusak dan tidak sesuai foto, tolong tanggung jawabnya.",negatif
+2026-12-17,"Parah, harganya mahal tapi kualitasnya buruk, tidak akan order lagi.",negatif
+2026-12-17,"Pengalaman buruk, sudah komplain berkali-kali tidak ada solusi, mohon segera diperbaiki.",negatif
+2026-12-17,"Pengalaman yang menyenangkan, harganya terjangkau tapi kualitasnya premium, bakal rekomendasikan ke teman-teman.",positif
+2026-12-17,"Pengalaman yang menyenangkan, kinerjanya stabil, nggak pernah error, bintang lima pokoknya.",positif
+2026-12-17,"Pengalaman yang menyenangkan, respon admin cepat dan solutif, pasti bakal order lagi!.",positif
+2026-12-17,"Puas banget, barangnya bagus, rapi, dan sesuai deskripsi, puas dengan hasilnya.",positif
+2026-12-17,"Puas banget, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.",positif
+2026-12-17,"Puas banget, harganya terjangkau tapi kualitasnya premium, pasti bakal order lagi!.",positif
+2026-12-17,"Puas banget, respon admin cepat dan solutif, patut dicoba.",positif
+2026-12-17,"Recommended banget, barangnya bagus, rapi, dan sesuai deskripsi, patut dicoba.",positif
+2026-12-17,"Recommended banget, barangnya bagus, rapi, dan sesuai deskripsi, puas dengan hasilnya.",positif
+2026-12-17,"Recommended banget, pelayanannya ramah dan sangat membantu, terima kasih banyak ya.",positif
+2026-12-17,"Recommended banget, prosesnya cepat dan hasilnya memuaskan, bakal rekomendasikan ke teman-teman.",positif
+2026-12-17,"Recommended banget, sudah langganan dan selalu konsisten bagus, patut dicoba.",positif
+2026-12-17,"Recommended banget, sudah langganan dan selalu konsisten bagus, puas dengan hasilnya.",positif
+2026-12-17,"Sangat mengecewakan, harganya mahal tapi kualitasnya buruk, tolong tanggung jawabnya.",negatif
+2026-12-17,"Sangat mengecewakan, pesanan salah kirim dan proses refund ribet, tidak akan order lagi.",negatif
+2026-12-17,"Senang sekali, fiturnya lengkap dan gampang dipakai, terima kasih banyak ya.",positif
+2026-12-17,"Standar, barang berfungsi sebagaimana mestinya, cukup untuk sekarang.",netral
+2026-12-17,"Standar, kualitasnya standar sesuai harga yang dibayar, biasa saja menurut saya.",netral
+2026-12-17,"Standar, tidak ada yang spesial, tapi juga tidak mengecewakan, tidak ada keluhan berarti.",netral

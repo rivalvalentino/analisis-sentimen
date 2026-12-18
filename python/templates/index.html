@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisis Sentimen — Pre-processing, TF-IDF, SMOTE, Data Mining</title>
+<style>
+:root{--teal:#0f766e;--teal2:#14b8a6;--bg:#f4f7f7;--card:#fff;--ink:#123;--mut:#678;--line:#dde7e5}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+aside{width:230px;background:linear-gradient(180deg,#0b3b37,var(--teal));color:#fff;padding:20px 14px;position:sticky;top:0;height:100vh}
+aside h1{font-size:19px;margin:0 6px 4px}aside p{font-size:12px;opacity:.85;margin:0 6px 18px}
+aside button{display:block;width:100%;text-align:left;background:transparent;color:#fff;border:0;padding:10px;border-radius:9px;cursor:pointer;font-size:14px}
+aside button.active{background:rgba(255,255,255,.18);font-weight:700}
+main{flex:1;padding:22px;max-width:1050px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,40,35,.05)}
+h2{margin:2px 0 12px;font-size:18px;color:#0b3b37}.mut{color:var(--mut);font-size:13px}
+button.btn{background:var(--teal);color:#fff;border:0;border-radius:9px;padding:9px 16px;cursor:pointer;font-size:14px}
+button.sec{background:#e6f2f0;color:var(--teal)}button:disabled{opacity:.45}
+textarea,input,select{padding:8px;border:1px solid var(--line);border-radius:8px;font-size:14px;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{width:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:var(--teal);color:#fff}.scroll{overflow:auto;max-height:360px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:linear-gradient(140deg,#f0fdf9,#fff);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi small{color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.kpi div{font-size:20px;font-weight:700;color:var(--teal);margin-top:4px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px}
+.bar-row span:first-child{width:150px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:18px;background:var(--teal);border-radius:4px;min-width:2px}
+section.stage{display:none}section.stage.active{display:block}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.positif{background:#dcfce7;color:#166534}.negatif{background:#fee2e2;color:#991b1b}.netral{background:#e2e8f0;color:#334155}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;position:static}aside button{display:inline-block;width:auto}}
+</style>
+</head>
+<body>
+<aside>
+<h1>Analisis Sentimen</h1>
+<p>Versi Python — Flask + scikit-learn. Data disimpan di memori server selama sesi.</p>
+<nav id="nav"></nav>
+</aside>
+<main>
+<section class="stage" id="st-dataset"><div class="card">
+<h2>1. Dataset</h2>
+<div class="row">
+<button class="btn" id="btnContoh">▶ Coba dataset contoh (300 baris)</button>
+<label class="mut">atau unggah CSV/TSV/TXT/JSON/XLSX <input type="file" id="file" accept=".csv,.tsv,.txt,.json,.xlsx,.xls"></label>
+</div>
+<p class="mut">Atau tempel teks, satu baris satu teks. Format opsional: <code>teks | label | tanggal</code>. Tanpa label akan dilabeli otomatis dengan leksikon Indonesia.</p>
+<textarea id="paste" rows="5" placeholder="Pelayanannya ramah dan cepat | positif"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn sec" id="btnPaste">Pakai teks tempel</button><span class="mut" id="dsStatus"></span></div>
+<div id="dsSummary" style="margin-top:14px"></div>
+<div class="scroll" id="dsTable"></div>
+</div></section>
+
+<section class="stage" id="st-pre"><div class="card">
+<h2>2. Pre-processing</h2>
+<p class="mut">Case folding, cleaning, tokenizing, normalisasi slang, stopword removal, stemming.</p>
+<textarea id="preText" rows="2" placeholder="Tulis teks contoh untuk melihat tahap demi tahap"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="btnPre">Lihat tahap</button></div>
+<div id="preOut" style="margin-top:14px"></div>
+</div></section>
+
+<section class="stage" id="st-tfidf"><div class="card">
+<h2>3. TF-IDF &amp; 4. Balancing</h2>
+<div class="row">
+<label>k-fold <select id="k"><option>3</option><option selected>5</option><option>10</option></select></label>
+<label>Maks fitur <input id="maxf" type="number" value="2000" style="width:100px"></label>
+<label>Min DF <input id="mindf" type="number" value="2" style="width:70px"></label>
+<label>N-gram <select id="ngram"><option value="1">Unigram</option><option value="2" selected>Unigram+Bigram</option></select></label>
+<button class="btn" id="btnRun">Jalankan eksperimen (6 algoritma × SMOTE/tanpa)</button>
+<span class="mut" id="runStatus"></span>
+</div>
+<div id="tfidfOut" style="margin-top:14px"></div>
+<div id="balanceOut"></div>
+</div></section>
+
+<section class="stage" id="st-model"><div class="card">
+<h2>5. Algoritma &amp; 6. Pengujian</h2>
+<div id="modelOut"><p class="mut">Jalankan eksperimen di tahap TF-IDF dulu.</p></div>
+</div></section>
+
+<section class="stage" id="st-compare"><div class="card">
+<h2>7. Perbandingan Model</h2>
+<div id="compareOut"><p class="mut">Belum ada hasil.</p></div>
+<p><a href="/api/export/perbandingan.csv">Unduh perbandingan (CSV)</a></p>
+</div></section>
+
+<section class="stage" id="st-viz"><div class="card">
+<h2>8. Visualisasi</h2>
+<button class="btn sec" id="btnViz">Muat visualisasi</button>
+<div id="vizOut" style="margin-top:14px"></div>
+</div></section>
+
+<section class="stage" id="st-predict"><div class="card">
+<h2>Uji Teks Baru</h2>
+<textarea id="predText" rows="4" placeholder="Satu teks per baris"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="btnPred">Prediksi dengan model terbaik</button>
+<a href="/api/export/prediksi.csv">Unduh prediksi (CSV)</a></div>
+<div id="predOut" style="margin-top:14px"></div>
+</div></section>
+</main>
+<script>
+const SID = localStorage.getItem("as-sid") || (()=>{const s=Math.random().toString(36).slice(2);localStorage.setItem("as-sid",s);return s})();
+const H = {"X-Session-Id": SID};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = v => (v*100).toFixed(1).replace(".",",") + "%";
+const stages = [["dataset","Dataset"],["pre","Pre-processing"],["tfidf","TF-IDF & Balancing"],
+  ["model","Algoritma & Pengujian"],["compare","Perbandingan"],["viz","Visualisasi"],["predict","Uji Teks"]];
+$("nav").innerHTML = stages.map(([id,label],i)=>`<button data-st="${id}" class="${i===0?"active":""}">${i+1}. ${label}</button>`).join("");
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll("section.stage").forEach(s=>s.classList.toggle("active",s.id==="st-"+b.dataset.st));
+});
+document.querySelector("section.stage").classList.add("active");
+async function api(path, opts={}) {
+  const r = await fetch(path, {...opts, headers:{...H, ...(opts.headers||{})}});
+  const d = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(d.error || ("HTTP "+r.status));
+  return d;
+}
+function bars(data, fmt=v=>v) {
+  const max = Math.max(...data.map(d=>d[1]), 1);
+  return data.map(([k,v])=>`<div class="bar-row"><span>${esc(k)}</span><div class="bar" style="width:${Math.max(v/max*55,0.5)}%"></div><span>${fmt(v)}</span></div>`).join("");
+}
+function showDataset(d) {
+  const s = d.ringkasan;
+  $("dsStatus").textContent = `${s.jumlah} baris terbaca, ${s.label_otomatis} label otomatis.`;
+  $("dsSummary").innerHTML = `<div class="kpis">${Object.entries(s.distribusi).map(([k,v])=>
+    `<div class="kpi"><small>${esc(k)}</small><div>${v}</div></div>`).join("")}</div>`;
+  $("dsTable").innerHTML = `<table><tr><th>Teks</th><th>Label</th><th>Tanggal</th></tr>${
+    d.contoh.map(r=>`<tr><td>${esc(r.teks)}</td><td><span class="badge ${esc(r.label)}">${esc(r.label)}</span></td><td>${esc(r.tanggal||"-")}</td></tr>`).join("")}</table>`;
+}
+$("btnContoh").onclick = async () => { try { showDataset(await api("/api/dataset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contoh:true})})); } catch(e){ alert(e.message); } };
+$("btnPaste").onclick = async () => { try { showDataset(await api("/api/dataset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({teks:$("paste").value})})); } catch(e){ alert(e.message); } };
+$("file").onchange = async e => {
+  if (!e.target.files[0]) return;
+  const fd = new FormData(); fd.append("file", e.target.files[0]);
+  try { showDataset(await api("/api/dataset",{method:"POST",body:fd})); } catch(err){ alert(err.message); }
+};
+$("btnPre").onclick = async () => {
+  try {
+    const d = await api("/api/preprocess",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({teks:$("preText").value})});
+    const t = d.tahap;
+    $("preOut").innerHTML = `<table><tr><th>Tahap</th><th>Hasil</th></tr>${[
+      ["Asli",t.asli],["Case folding",t.case_folding],["Cleaning",t.cleaning],
+      ["Tokenizing",t.tokenizing.join(" · ")],["Normalisasi slang",t.normalisasi.join(" · ")],
+      ["Stopword removal",t.stopword_removal.join(" · ")],["Stemming",t.stemming.join(" · ")],
+      ["Hasil akhir",t.hasil]].map(([a,b])=>`<tr><td><b>${a}</b></td><td>${esc(b)}</td></tr>`).join("")}</table>
+      <p class="mut">Kosakata dataset: ${d.kosakata} kata. Terbanyak: ${d.kata_terbanyak.slice(0,10).map(([k,v])=>esc(k)+" ("+v+")").join(", ")}</p>`;
+  } catch(e){ alert(e.message); }
+};
+let EXP = null;
+$("btnRun").onclick = async () => {
+  $("runStatus").textContent = "Menjalankan 12 model…";
+  $("btnRun").disabled = true;
+  try {
+    EXP = await api("/api/experiment",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({k:+$("k").value, max_features:+$("maxf").value, min_df:+$("mindf").value, ngram_max:+$("ngram").value})});
+    $("runStatus").textContent = `Selesai. Terbaik: ${EXP.terbaik.algoritma} (${EXP.terbaik.skenario}), F1 ${pct(EXP.terbaik.f1_macro)}.`;
+    $("tfidfOut").innerHTML = `<p><b>TF-IDF:</b> ${EXP.tfidf.fitur} fitur. Term khas: ${EXP.tfidf.term_teratas.slice(0,12).map(([t])=>esc(t)).join(", ")}</p>`;
+    $("balanceOut").innerHTML = `<h2>Distribusi kelas</h2><p class="mut">Tanpa SMOTE</p>${bars(Object.entries(EXP.distribusi))}
+      <p class="mut">Dengan SMOTE (data latih)</p>${bars(Object.entries(EXP.distribusi_smote))}`;
+    renderModels(); renderCompare();
+  } catch(e){ $("runStatus").textContent = e.message; }
+  $("btnRun").disabled = false;
+};
+function cmTable(h) {
+  const labels = EXP.labels;
+  return `<table><tr><th></th>${labels.map(l=>`<th>${esc(l)}</th>`).join("")}</tr>${
+    h.kfold.confusion_matrix.map((row,i)=>`<tr><th>${esc(labels[i])}</th>${row.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+function renderModels() {
+  $("modelOut").innerHTML = EXP.hasil.map(h=>`
+    <div class="card"><h2>${esc(h.algoritma)} — ${esc(h.skenario)}</h2>
+    <p>Akurasi k-fold <b>${pct(h.kfold.akurasi)}</b> · F1-macro <b>${pct(h.kfold.f1_macro)}</b> ·
+    Precision ${pct(h.kfold.precision_macro)} · Recall ${pct(h.kfold.recall_macro)} · Holdout ${pct(h.holdout.akurasi)}</p>
+    <p class="mut">Akurasi per fold: ${h.akurasi_per_fold.map(pct).join(", ")}</p>
+    <div class="row" style="align-items:flex-start"><div>${cmTable(h)}</div>
+    <table><tr><th>Kelas</th><th>Precision</th><th>Recall</th><th>F1</th></tr>${
+      EXP.labels.map(l=>{const m=h.kfold.per_kelas[l];return `<tr><td>${esc(l)}</td><td>${pct(m.precision)}</td><td>${pct(m.recall)}</td><td>${pct(m.f1)}</td></tr>`}).join("")}</table></div></div>`).join("");
+}
+function renderCompare() {
+  const sorted = [...EXP.hasil].sort((a,b)=>b.kfold.f1_macro-a.kfold.f1_macro);
+  $("compareOut").innerHTML = `${bars(sorted.map(h=>[h.algoritma+" ("+h.skenario+")", h.kfold.f1_macro]), pct)}
+    <table><tr><th>Skenario</th><th>Algoritma</th><th>Akurasi</th><th>Precision</th><th>Recall</th><th>F1</th><th>Holdout</th></tr>${
+    sorted.map((h,i)=>`<tr><td>${esc(h.skenario)}</td><td>${i===0?"★ ":""}${esc(h.algoritma)}</td><td>${pct(h.kfold.akurasi)}</td>
+      <td>${pct(h.kfold.precision_macro)}</td><td>${pct(h.kfold.recall_macro)}</td><td>${pct(h.kfold.f1_macro)}</td><td>${pct(h.holdout.akurasi)}</td></tr>`).join("")}</table>`;
+}
+$("btnViz").onclick = async () => {
+  try {
+    const d = await api("/api/visualisasi");
+    $("vizOut").innerHTML = `<h2>Distribusi sentimen</h2>${bars(Object.entries(d.distribusi))}
+      ${Object.entries(d.kata_per_kelas).map(([lab,words])=>`<h2>Kata terbanyak: ${esc(lab)}</h2>${bars(words)}`).join("")}
+      <h2>Tren per bulan</h2><table><tr><th>Bulan</th><th>Negatif</th><th>Netral</th><th>Positif</th></tr>${
+      Object.entries(d.tren).map(([b,c])=>`<tr><td>${esc(b)}</td><td>${c.negatif||0}</td><td>${c.netral||0}</td><td>${c.positif||0}</td></tr>`).join("")}</table>`;
+  } catch(e){ alert(e.message); }
+};
+$("btnPred").onclick = async () => {
+  try {
+    const d = await api("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({teks:$("predText").value})});
+    $("predOut").innerHTML = `<table><tr><th>Teks</th><th>Prediksi</th><th>Keyakinan</th></tr>${
+      d.hasil.map(r=>`<tr><td>${esc(r.teks)}</td><td><span class="badge ${esc(r.prediksi)}">${esc(r.prediksi)}</span></td>
+        <td>${r.keyakinan ? Object.entries(r.keyakinan).map(([k,v])=>esc(k)+" "+pct(v)).join(", ") : "-"}</td></tr>`).join("")}</table>`;
+  } catch(e){ alert(e.message); }
+};
+</script>
+</body>
+</html>
