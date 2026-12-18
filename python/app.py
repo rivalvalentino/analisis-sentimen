@@ -2,22 +2,26 @@
 
 Alur 8 tahap: Dataset, Pre-processing, TF-IDF, Balancing (SMOTE vs tanpa),
 Algoritma, Pengujian (stratified k-fold + holdout, confusion matrix),
-Perbandingan model, Visualisasi, dan Uji Teks.
+Perbandingan model, Visualisasi (termasuk awan kata), Uji Teks, dan
+Laporan A4 siap cetak.
 
-Dataset dan eksperimen disimpan di memori server (dict per sesi sederhana);
-data hilang saat server dimulai ulang. TF-IDF dan SMOTE selalu di-fit hanya
-dari data latih (imblearn Pipeline) agar skor uji jujur.
+Dataset dan hasil eksperimen disimpan permanen di SQLite
+(data/analisis_sentimen.db) per sesi browser, sehingga tetap ada setelah
+server dimulai ulang dan bisa dibuka lagi atau dihapus. TF-IDF dan SMOTE
+selalu di-fit hanya dari data latih (imblearn Pipeline) agar skor uji jujur.
 """
 import collections
 import csv
+import datetime
+import html
 import io
 import json
 import os
 import re
-import uuid
+import sqlite3
 
 import pandas as pd
-from flask import Flask, jsonify, render_template, request, send_file
+from flask import Flask, Response, jsonify, render_template, request, send_file
 from imblearn.over_sampling import SMOTE
 from imblearn.pipeline import Pipeline as ImbPipeline
 from sklearn.ensemble import RandomForestClassifier
@@ -38,7 +42,71 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 MAX_ROWS = 5000
-SESSIONS = {}  # sid -> {"rows": [...], "experiment": {...}, "best": pipeline}
+SESSIONS = {}  # sid -> {"rows", "experiment", "best", "dataset_id", ...}
+LABELS = ["negatif", "netral", "positif"]
+
+DB_PATH = os.environ.get(
+    "ANALISIS_SENTIMEN_DB",
+    os.path.join(BASE, "data", "analisis_sentimen.db"))
+
+
+def db():
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS datasets ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT, name TEXT, "
+        "created_at TEXT, rows_json TEXT, summary_json TEXT)")
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS experiments ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT, dataset_id INTEGER, "
+        "name TEXT, created_at TEXT, params_json TEXT, result_json TEXT)")
+    return conn
+
+
+def now():
+    return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def save_dataset(sid, name, rows):
+    conn = db()
+    cur = conn.execute(
+        "INSERT INTO datasets (sid, name, created_at, rows_json, summary_json) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (sid, name, now(), json.dumps(rows, ensure_ascii=False),
+         json.dumps(dataset_summary(rows), ensure_ascii=False)))
+    conn.commit()
+    ds_id = cur.lastrowid
+    conn.close()
+    return ds_id
+
+
+def update_dataset_rows(ds_id, rows):
+    if not ds_id:
+        return
+    conn = db()
+    conn.execute(
+        "UPDATE datasets SET rows_json = ?, summary_json = ? WHERE id = ?",
+        (json.dumps(rows, ensure_ascii=False),
+         json.dumps(dataset_summary(rows), ensure_ascii=False), ds_id))
+    conn.commit()
+    conn.close()
+
+
+def save_experiment(sid, dataset_id, name, params, result):
+    conn = db()
+    cur = conn.execute(
+        "INSERT INTO experiments (sid, dataset_id, name, created_at, "
+        "params_json, result_json) VALUES (?, ?, ?, ?, ?, ?)",
+        (sid, dataset_id, name, now(),
+         json.dumps(params, ensure_ascii=False),
+         json.dumps(result, ensure_ascii=False)))
+    conn.commit()
+    exp_id = cur.lastrowid
+    conn.close()
+    return exp_id
+
 
 STOPWORDS = set(
     "yang dan di ke dari ini itu untuk dengan ada saya aku ya juga sudah akan "
@@ -147,9 +215,16 @@ def lexicon_label(text):
     return "netral"
 
 
+def sid():
+    return request.headers.get("X-Session-Id") or request.args.get("sid") or "default"
+
+
 def session():
-    sid = request.headers.get("X-Session-Id") or request.args.get("sid") or "default"
-    return SESSIONS.setdefault(sid, {"rows": [], "experiment": None, "best": None})
+    return SESSIONS.setdefault(sid(), {"rows": [], "experiment": None,
+                                       "best": None, "dataset_id": None,
+                                       "dataset_name": None,
+                                       "experiment_id": None,
+                                       "predictions": []})
 
 
 def normalize_label(v):
@@ -196,6 +271,14 @@ def dataset_summary(rows):
             "label_otomatis": sum(1 for r in rows if r["label_otomatis"])}
 
 
+def dataset_payload(sess):
+    return {"dataset_id": sess.get("dataset_id"),
+            "nama": sess.get("dataset_name"),
+            "ringkasan": dataset_summary(sess["rows"]),
+            "rows": sess["rows"],
+            "contoh": sess["rows"][:20]}
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -205,24 +288,26 @@ def index():
 def api_dataset():
     sess = session()
     rows = []
+    name = "Dataset tempel"
     if "file" in request.files and request.files["file"].filename:
         f = request.files["file"]
-        name = f.filename.lower()
+        name = f.filename
+        fname = f.filename.lower()
         raw = f.read()
         try:
-            if name.endswith(".xlsx") or name.endswith(".xls"):
+            if fname.endswith(".xlsx") or fname.endswith(".xls"):
                 df = pd.read_excel(io.BytesIO(raw))
-            elif name.endswith(".json"):
+            elif fname.endswith(".json"):
                 data = json.loads(raw.decode("utf-8", "ignore"))
                 df = pd.DataFrame(data if isinstance(data, list) else data.get("data", []))
-            elif name.endswith(".txt"):
+            elif fname.endswith(".txt"):
                 lines = raw.decode("utf-8", "ignore").splitlines()
                 rows = [{"teks": ln.strip(), "label": lexicon_label(ln),
                          "label_otomatis": True, "tanggal": None}
                         for ln in lines if ln.strip()]
                 df = None
             else:
-                sep = "\t" if name.endswith(".tsv") else None
+                sep = "\t" if fname.endswith(".tsv") else None
                 df = pd.read_csv(io.BytesIO(raw), sep=sep, engine="python")
         except Exception as e:  # noqa: BLE001
             return jsonify({"error": f"Gagal membaca file: {e}"}), 400
@@ -231,6 +316,7 @@ def api_dataset():
     elif request.is_json:
         body = request.get_json(force=True)
         if body.get("contoh"):
+            name = "Dataset contoh (300 baris)"
             path = os.path.join(BASE, "contoh", "Contoh-Dataset-Sentimen.csv")
             rows = rows_from_dataframe(pd.read_csv(path))
         else:
@@ -249,19 +335,130 @@ def api_dataset():
     sess["rows"] = rows[:MAX_ROWS]
     sess["experiment"] = None
     sess["best"] = None
-    return jsonify({"ringkasan": dataset_summary(sess["rows"]),
-                    "contoh": sess["rows"][:20]})
+    sess["experiment_id"] = None
+    sess["dataset_name"] = name
+    sess["dataset_id"] = save_dataset(sid(), name, sess["rows"])
+    return jsonify(dataset_payload(sess))
 
 
 @app.route("/api/dataset/label", methods=["POST"])
 def api_label():
     sess = session()
     body = request.get_json(force=True)
-    idx, label = int(body["index"]), normalize_label(body["label"])
-    if 0 <= idx < len(sess["rows"]):
-        sess["rows"][idx]["label"] = label
-        sess["rows"][idx]["label_otomatis"] = False
-    return jsonify({"ringkasan": dataset_summary(sess["rows"])})
+    changes = body.get("changes")
+    if changes is None:  # kompatibilitas format lama {index, label}
+        changes = [{"index": body["index"], "label": body["label"]}]
+    applied = 0
+    for ch in changes:
+        idx, label = int(ch["index"]), normalize_label(ch["label"])
+        if label not in LABELS:
+            continue
+        if 0 <= idx < len(sess["rows"]):
+            sess["rows"][idx]["label"] = label
+            sess["rows"][idx]["label_otomatis"] = False
+            applied += 1
+    update_dataset_rows(sess.get("dataset_id"), sess["rows"])
+    return jsonify({"diubah": applied,
+                    "ringkasan": dataset_summary(sess["rows"])})
+
+
+@app.route("/api/saved")
+def api_saved():
+    conn = db()
+    datasets = [dict(r) for r in conn.execute(
+        "SELECT id, name, created_at, summary_json FROM datasets "
+        "WHERE sid = ? ORDER BY id DESC", (sid(),))]
+    experiments = [dict(r) for r in conn.execute(
+        "SELECT id, dataset_id, name, created_at, params_json FROM experiments "
+        "WHERE sid = ? ORDER BY id DESC", (sid(),))]
+    conn.close()
+    for d in datasets:
+        d["ringkasan"] = json.loads(d.pop("summary_json") or "{}")
+    for e in experiments:
+        e["params"] = json.loads(e.pop("params_json") or "{}")
+    return jsonify({"datasets": datasets, "experiments": experiments})
+
+
+@app.route("/api/saved/dataset/<int:ds_id>/open", methods=["POST"])
+def api_open_dataset(ds_id):
+    conn = db()
+    row = conn.execute("SELECT * FROM datasets WHERE id = ? AND sid = ?",
+                       (ds_id, sid())).fetchone()
+    conn.close()
+    if row is None:
+        return jsonify({"error": "Dataset tersimpan tidak ditemukan."}), 404
+    sess = session()
+    sess["rows"] = json.loads(row["rows_json"])
+    sess["dataset_id"] = row["id"]
+    sess["dataset_name"] = row["name"]
+    sess["experiment"] = None
+    sess["best"] = None
+    sess["experiment_id"] = None
+    return jsonify(dataset_payload(sess))
+
+
+@app.route("/api/saved/dataset/<int:ds_id>", methods=["DELETE"])
+def api_delete_dataset(ds_id):
+    conn = db()
+    conn.execute("DELETE FROM datasets WHERE id = ? AND sid = ?", (ds_id, sid()))
+    conn.execute("DELETE FROM experiments WHERE dataset_id = ? AND sid = ?",
+                 (ds_id, sid()))
+    conn.commit()
+    conn.close()
+    sess = session()
+    if sess.get("dataset_id") == ds_id:
+        sess.update({"rows": [], "experiment": None, "best": None,
+                     "dataset_id": None, "dataset_name": None,
+                     "experiment_id": None})
+    return jsonify({"ok": True})
+
+
+@app.route("/api/saved/experiment/<int:exp_id>/open", methods=["POST"])
+def api_open_experiment(exp_id):
+    conn = db()
+    row = conn.execute("SELECT * FROM experiments WHERE id = ? AND sid = ?",
+                       (exp_id, sid())).fetchone()
+    ds = None
+    if row is not None and row["dataset_id"]:
+        ds = conn.execute("SELECT * FROM datasets WHERE id = ?",
+                          (row["dataset_id"],)).fetchone()
+    conn.close()
+    if row is None:
+        return jsonify({"error": "Eksperimen tersimpan tidak ditemukan."}), 404
+    sess = session()
+    result = json.loads(row["result_json"])
+    params = json.loads(row["params_json"] or "{}")
+    if ds is not None:
+        sess["rows"] = json.loads(ds["rows_json"])
+        sess["dataset_id"] = ds["id"]
+        sess["dataset_name"] = ds["name"]
+    sess["experiment"] = result
+    sess["experiment_id"] = row["id"]
+    # Latih ulang model terbaik agar uji teks & laporan langsung bisa dipakai
+    sess["best"] = None
+    if sess["rows"]:
+        try:
+            sess["best"] = train_best(sess["rows"], result, params)
+        except Exception:  # noqa: BLE001
+            sess["best"] = None
+    return jsonify({"experiment_id": row["id"], "nama": row["name"],
+                    "dataset": dataset_payload(sess) if sess["rows"] else None,
+                    "experiment": result})
+
+
+@app.route("/api/saved/experiment/<int:exp_id>", methods=["DELETE"])
+def api_delete_experiment(exp_id):
+    conn = db()
+    conn.execute("DELETE FROM experiments WHERE id = ? AND sid = ?",
+                 (exp_id, sid()))
+    conn.commit()
+    conn.close()
+    sess = session()
+    if sess.get("experiment_id") == exp_id:
+        sess["experiment"] = None
+        sess["experiment_id"] = None
+        sess["best"] = None
+    return jsonify({"ok": True})
 
 
 @app.route("/api/preprocess", methods=["POST"])
@@ -296,6 +493,18 @@ def build_pipeline(clf, smote, max_features, min_df, ngram_max):
         steps.append(("smote", SMOTE(random_state=42, k_neighbors=5)))
     steps.append(("clf", clf))
     return (ImbPipeline if smote else Pipeline)(steps)
+
+
+def train_best(rows, result, params):
+    best = result["terbaik"]
+    pipe = build_pipeline(make_algos()[best["algoritma"]],
+                          best["skenario"] == "SMOTE",
+                          int(params.get("max_features", 2000)),
+                          int(params.get("min_df", 2)),
+                          int(params.get("ngram_max", 2)))
+    pipe.fit([clean_text(r["teks"]) for r in rows],
+             [r["label"] for r in rows])
+    return pipe
 
 
 def metrics(y_true, y_pred, labels):
@@ -344,6 +553,13 @@ def api_experiment():
     vec.fit(X)
     idf = dict(zip(vec.get_feature_names_out(), vec.idf_))
     term_teratas = sorted(idf.items(), key=lambda kv: kv[1])[:20]
+    # Cuplikan matriks TF-IDF beberapa dokumen pertama
+    sample = vec.transform(X[:5]).toarray()
+    fitur = list(vec.get_feature_names_out())
+    cuplikan = []
+    for i in range(sample.shape[0]):
+        top = sorted(zip(fitur, sample[i]), key=lambda kv: -kv[1])[:5]
+        cuplikan.append([[t, round(float(v), 4)] for t, v in top if v > 0])
 
     hasil = []
     best = None
@@ -370,26 +586,30 @@ def api_experiment():
             hasil.append(entry)
             if best is None or m["f1_macro"] > best["kfold"]["f1_macro"]:
                 best = entry
-    # Latih ulang model terbaik pada seluruh data untuk uji teks
-    best_pipe = build_pipeline(make_algos()[best["algoritma"]],
-                               best["skenario"] == "SMOTE",
-                               max_features, min_df, ngram_max)
-    best_pipe.fit(X, y)
-    sess["best"] = best_pipe
+    params = {"k": k, "max_features": max_features, "min_df": min_df,
+              "ngram_max": ngram_max}
+    sess["best"] = train_best(rows, {"terbaik": {
+        "algoritma": best["algoritma"], "skenario": best["skenario"]}}, params)
     dist = collections.Counter(y)
     mayoritas = max(dist.values())
     experiment = {
-        "labels": labels, "k": k,
+        "labels": labels, "k": k, "params": params,
         "distribusi": dict(dist),
         "distribusi_smote": {lab: mayoritas for lab in labels},
-        "tfidf": {"fitur": len(vec.get_feature_names_out()),
-                  "term_teratas": [[t, round(float(v), 4)] for t, v in term_teratas]},
+        "tfidf": {"fitur": len(fitur),
+                  "term_teratas": [[t, round(float(v), 4)] for t, v in term_teratas],
+                  "cuplikan": cuplikan},
         "hasil": hasil,
         "terbaik": {"skenario": best["skenario"], "algoritma": best["algoritma"],
                     "f1_macro": best["kfold"]["f1_macro"],
                     "akurasi": best["kfold"]["akurasi"]},
     }
     sess["experiment"] = experiment
+    exp_name = (f"{sess.get('dataset_name') or 'Dataset'} — "
+                f"{best['algoritma']} ({best['skenario']})")
+    sess["experiment_id"] = save_experiment(
+        sid(), sess.get("dataset_id"), exp_name, params, experiment)
+    experiment["experiment_id"] = sess["experiment_id"]
     return jsonify(experiment)
 
 
@@ -399,18 +619,21 @@ def api_visualisasi():
     rows = sess["rows"]
     dist = collections.Counter(r["label"] for r in rows)
     per_kelas = {}
+    awan = {}
     for lab in dist:
         vocab = collections.Counter()
         for r in rows:
             if r["label"] == lab:
                 vocab.update(clean_text(r["teks"]).split())
         per_kelas[lab] = vocab.most_common(10)
+        awan[lab] = vocab.most_common(60)
     tren = {}
     for r in rows:
         if r.get("tanggal"):
             bulan = str(r["tanggal"])[:7]
             tren.setdefault(bulan, collections.Counter())[r["label"]] += 1
     return jsonify({"distribusi": dict(dist), "kata_per_kelas": per_kelas,
+                    "awan_kata": awan,
                     "tren": {b: dict(c) for b, c in sorted(tren.items())}})
 
 
@@ -473,9 +696,140 @@ def export_predictions():
                      download_name="prediksi.csv")
 
 
+def pct(v):
+    return f"{v * 100:.1f}%".replace(".", ",")
+
+
+@app.route("/api/report")
+@app.route("/laporan")
+def report():
+    sess = session()
+    exp = sess["experiment"]
+    rows = sess["rows"]
+    if not exp:
+        return Response(
+            "<h1>Belum ada eksperimen</h1><p>Jalankan eksperimen dulu, "
+            "lalu buka laporan ini lagi.</p>",
+            mimetype="text/html", status=400)
+    labels = exp["labels"]
+    dist = exp["distribusi"]
+    total = sum(dist.values())
+    best = exp["terbaik"]
+    best_entry = next(h for h in exp["hasil"]
+                      if h["algoritma"] == best["algoritma"]
+                      and h["skenario"] == best["skenario"])
+    sorted_hasil = sorted(exp["hasil"], key=lambda h: -h["kfold"]["f1_macro"])
+    smote_best = max((h for h in exp["hasil"] if h["skenario"] == "SMOTE"),
+                     key=lambda h: h["kfold"]["f1_macro"], default=None)
+    nosmote_best = max((h for h in exp["hasil"] if h["skenario"] != "SMOTE"),
+                       key=lambda h: h["kfold"]["f1_macro"], default=None)
+    e = html.escape
+    dist_rows = "".join(
+        f"<tr><td>{e(lab)}</td><td>{dist.get(lab, 0)}</td>"
+        f"<td>{pct(dist.get(lab, 0) / total) if total else '-'}</td></tr>"
+        for lab in labels)
+    comp_rows = "".join(
+        f"<tr><td>{e(h['skenario'])}</td><td>{'★ ' if h is best_entry else ''}"
+        f"{e(h['algoritma'])}</td><td>{pct(h['kfold']['akurasi'])}</td>"
+        f"<td>{pct(h['kfold']['precision_macro'])}</td>"
+        f"<td>{pct(h['kfold']['recall_macro'])}</td>"
+        f"<td>{pct(h['kfold']['f1_macro'])}</td>"
+        f"<td>{pct(h['holdout']['akurasi'])}</td></tr>"
+        for h in sorted_hasil)
+    cm = best_entry["kfold"]["confusion_matrix"]
+    cm_rows = "".join(
+        f"<tr><th>{e(labels[i])}</th>" +
+        "".join(f"<td class='{'diag' if i == j else ''}'>{v}</td>"
+                for j, v in enumerate(row)) + "</tr>"
+        for i, row in enumerate(cm))
+    per_kelas_rows = "".join(
+        f"<tr><td>{e(lab)}</td>"
+        f"<td>{pct(best_entry['kfold']['per_kelas'][lab]['precision'])}</td>"
+        f"<td>{pct(best_entry['kfold']['per_kelas'][lab]['recall'])}</td>"
+        f"<td>{pct(best_entry['kfold']['per_kelas'][lab]['f1'])}</td></tr>"
+        for lab in labels)
+    kesimpulan = (
+        f"Model terbaik adalah <b>{e(best['algoritma'])}</b> dengan skenario "
+        f"<b>{e(best['skenario'])}</b>, mencapai akurasi {pct(best['akurasi'])} "
+        f"dan F1-macro {pct(best['f1_macro'])} pada stratified "
+        f"{exp['k']}-fold cross validation.")
+    if smote_best and nosmote_best:
+        kesimpulan += (
+            f" F1-macro terbaik tanpa SMOTE adalah "
+            f"{pct(nosmote_best['kfold']['f1_macro'])} "
+            f"({e(nosmote_best['algoritma'])}), sedangkan dengan SMOTE "
+            f"{pct(smote_best['kfold']['f1_macro'])} "
+            f"({e(smote_best['algoritma'])}), sehingga balancing "
+            f"{'membantu' if smote_best['kfold']['f1_macro'] >= nosmote_best['kfold']['f1_macro'] else 'tidak membantu'} "
+            f"pada dataset ini.")
+    body = f"""<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<title>Laporan Analisis Sentimen</title>
+<style>
+@page {{ size: A4; margin: 18mm 16mm; }}
+body {{ font-family: system-ui, Segoe UI, Roboto, sans-serif; color: #123;
+       max-width: 780px; margin: 24px auto; padding: 0 16px; }}
+h1 {{ color: #0b3b37; font-size: 22px; margin-bottom: 2px; }}
+h2 {{ color: #0f766e; font-size: 16px; margin: 22px 0 8px; }}
+.mut {{ color: #678; font-size: 13px; }}
+table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
+th, td {{ border: 1px solid #dde7e5; padding: 6px 8px; text-align: left; }}
+th {{ background: #0f766e; color: #fff; }}
+td.diag {{ background: #dcfce7; font-weight: 700; }}
+.kpis {{ display: flex; gap: 12px; flex-wrap: wrap; }}
+.kpi {{ border: 1px solid #dde7e5; border-radius: 12px; padding: 12px 16px;
+        background: #f0fdf9; }}
+.kpi small {{ color: #678; text-transform: uppercase; letter-spacing: .05em; }}
+.kpi div {{ font-size: 20px; font-weight: 700; color: #0f766e; }}
+button {{ background: #0f766e; color: #fff; border: 0; border-radius: 9px;
+          padding: 9px 16px; cursor: pointer; font-size: 14px; }}
+@media print {{ button {{ display: none; }} body {{ margin: 0; }} }}
+</style></head><body>
+<h1>Laporan Analisis Sentimen</h1>
+<p class="mut">Dataset: {e(str(sess.get('dataset_name') or '-'))} ·
+Dibuat {now()} · Stratified {exp['k']}-fold cross validation + holdout 80/20 ·
+TF-IDF {exp['tfidf']['fitur']} fitur</p>
+<p><button onclick="window.print()">🖨 Cetak / Simpan PDF</button></p>
+
+<h2>Ringkasan</h2>
+<div class="kpis">
+<div class="kpi"><small>Total data</small><div>{total}</div></div>
+<div class="kpi"><small>Model terbaik</small><div>{e(best['algoritma'])}</div></div>
+<div class="kpi"><small>Skenario</small><div>{e(best['skenario'])}</div></div>
+<div class="kpi"><small>Akurasi</small><div>{pct(best['akurasi'])}</div></div>
+<div class="kpi"><small>F1-macro</small><div>{pct(best['f1_macro'])}</div></div>
+</div>
+
+<h2>Distribusi Sentimen</h2>
+<table><tr><th>Kelas</th><th>Jumlah</th><th>Porsi</th></tr>{dist_rows}</table>
+
+<h2>Perbandingan Model (6 algoritma × SMOTE/tanpa)</h2>
+<table><tr><th>Skenario</th><th>Algoritma</th><th>Akurasi</th>
+<th>Precision</th><th>Recall</th><th>F1-macro</th><th>Holdout</th></tr>
+{comp_rows}</table>
+
+<h2>Confusion Matrix Model Terbaik</h2>
+<p class="mut">Baris = label asli, kolom = prediksi (out-of-fold).</p>
+<table><tr><th></th>{''.join(f'<th>{e(l)}</th>' for l in labels)}</tr>{cm_rows}</table>
+
+<h2>Metrik per Kelas Model Terbaik</h2>
+<table><tr><th>Kelas</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+{per_kelas_rows}</table>
+<p class="mut">Akurasi per fold: {', '.join(pct(s) for s in best_entry['akurasi_per_fold'])}</p>
+
+<h2>Kesimpulan</h2>
+<p>{kesimpulan}</p>
+<p class="mut">TF-IDF dan SMOTE di-fit hanya dari data latih pada tiap fold,
+sehingga skor uji tidak bocor dari data uji. Laporan dihasilkan otomatis
+oleh aplikasi Analisis Sentimen versi Python.</p>
+</body></html>"""
+    return Response(body, mimetype="text/html")
+
+
 @app.route("/api/health")
 def health():
-    return jsonify({"ok": True, "aplikasi": "Analisis Sentimen (Python)"})
+    return jsonify({"ok": True, "aplikasi": "Analisis Sentimen (Python)",
+                    "database": DB_PATH})
 
 
 if __name__ == "__main__":
